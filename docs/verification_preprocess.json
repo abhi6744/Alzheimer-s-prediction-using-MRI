@@ -1,0 +1,47 @@
+{
+  "job_id": "31dca5889b13438c8889bc58de1cf940",
+  "fixture": "raw_AD.nii.gz",
+  "note": "Per-stage timings captured from the completed raw-NIfTI job.json after the E2E run.",
+  "job_timings": {
+    "validate": 5.124,
+    "preprocessing": 413.694,
+    "slicing": 3.93,
+    "prediction": 7.416,
+    "total": 425.073
+  },
+  "preprocess_metadata": {
+    "source_shape": [
+      208,
+      240,
+      256
+    ],
+    "template_shape": [
+      182,
+      218,
+      182
+    ],
+    "template_spacing": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "registered_shape": [
+      182,
+      218,
+      182
+    ],
+    "registered_min": 0.0,
+    "registered_max": 1.0,
+    "registration_transform": "SyN",
+    "brain_extraction_modality": "t1",
+    "timings": {
+      "read": 2.307,
+      "brain_extraction": 35.017,
+      "registration": 344.577,
+      "normalize": 0.55,
+      "save": 4.663,
+      "total": 388.074
+    },
+    "output_bytes": 12043472
+  }
+}

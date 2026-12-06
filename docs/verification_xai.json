@@ -1,0 +1,52 @@
+{
+  "target_class": "AD",
+  "p_cn": 0.019555112347006798,
+  "methods": {
+    "lime_standard": {
+      "seconds": 140.9,
+      "num_samples": 500,
+      "mask_pixels": 385,
+      "metadata": {
+        "target_class": "AD",
+        "predicted_class": "AD",
+        "p_cn": 0.019555112347006798,
+        "p_ad": 0.9804448876529932,
+        "num_samples": 500,
+        "num_features": 5,
+        "positive_only": true,
+        "hide_color": 0,
+        "top_labels": 2,
+        "random_seed": 42,
+        "selection": "positive_only",
+        "mask_pixels": 385,
+        "explained_output": "1 - P(CN)"
+      },
+      "note": "Measured with no other workload running. This run used the notebook's positive_only selection; the guarded absolute-weight fallback is present because identical runs on this saturated AD slice have returned zero positive superpixels."
+    },
+    "occlusion_standard": {
+      "seconds": 1140.9,
+      "metadata": {
+        "p_cn": 0.019555112347006798,
+        "p_ad": 0.9804448876529932,
+        "patch_size": 32,
+        "step": 8,
+        "positions": 625,
+        "batch_size": 64,
+        "importance_metric": "abs(original P(CN) - occluded P(CN))"
+      }
+    },
+    "shap_quick": {
+      "seconds": 359.0,
+      "metadata": {
+        "target_class": "AD",
+        "explained_output": "1 - P(CN)",
+        "p_cn": 0.019555112347006798,
+        "p_ad": 0.9804448876529932,
+        "max_evals": 60,
+        "masker": "blur(32,32)",
+        "timeout_seconds": 600,
+        "experimental": true
+      }
+    }
+  }
+}

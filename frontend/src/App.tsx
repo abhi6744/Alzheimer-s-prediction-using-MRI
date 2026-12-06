@@ -1,324 +1,433 @@
-import { useState } from 'react';
-import axios from 'axios';
-import { Menu, AlertTriangle, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, Bell, Menu, Monitor, X } from 'lucide-react';
+import { MotionConfig } from 'framer-motion';
 import { Sidebar } from './components/Sidebar';
 import type { NavPage } from './components/Sidebar';
 import { HomePage } from './components/HomePage';
+import { DashboardPage } from './components/DashboardPage';
 import { UploadPage } from './components/UploadPage';
-import { PreprocessingPage } from './components/PreprocessingPage';
-import { PredictionPage } from './components/PredictionPage';
-import type { PredictionResultData } from './components/PredictionPage';
-import { XaiPage } from './components/XaiPage';
+import { ProcessingPage } from './components/ProcessingPage';
+import { ChoicePage } from './components/ChoicePage';
+import { ResultsPage } from './components/ResultsPage';
 import { HistoryPage } from './components/HistoryPage';
+import { ReportPage } from './components/ReportPage';
+import { SettingsPage } from './components/SettingsPage';
+import { ModelCardPage } from './components/ModelCardPage';
 import { AboutPage } from './components/AboutPage';
+import { jobsApi, metaApi } from './api';
+import type { Health, InspectResponse, JobStatus, XaiMethod, XaiQuality } from './api';
+import {
+  clearHistory,
+  loadHistory,
+  removeHistoryItem,
+  saveJobToHistory,
+} from './historyStore';
+import type { HistoryRecord } from './historyStore';
 
-const API_BASE = '/api';
+type ScanView = 'select' | 'processing' | 'choice' | 'results';
 
-interface PreprocessedData {
-  slice_png_path: string;
-  preprocessed_nii_path?: string;
-  preview_base64?: string;
-  filename?: string;
+function parseLocation(pathname: string): {
+  page: NavPage;
+  jobId: string | null;
+  reportId: string | null;
+} {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/dashboard') return { page: 'dashboard', jobId: null, reportId: null };
+  if (clean === '/history') return { page: 'history', jobId: null, reportId: null };
+  if (clean === '/reports') return { page: 'reports', jobId: null, reportId: null };
+  if (clean.startsWith('/reports/')) {
+    return { page: 'reports', jobId: null, reportId: clean.slice('/reports/'.length).trim() || null };
+  }
+  if (clean === '/settings') return { page: 'settings', jobId: null, reportId: null };
+  if (clean === '/model-card' || clean === '/model') return { page: 'model', jobId: null, reportId: null };
+  if (clean === '/about') return { page: 'about', jobId: null, reportId: null };
+  if (clean === '/scan') return { page: 'scan', jobId: null, reportId: null };
+  if (clean.startsWith('/scan/')) {
+    const id = clean.slice('/scan/'.length).trim();
+    return { page: 'scan', jobId: id || null, reportId: null };
+  }
+  return { page: 'home', jobId: null, reportId: null };
 }
 
-interface HistoryEntry {
-  id: string;
-  filename: string;
-  timestamp: string;
-  prediction: PredictionResultData;
-  previewBase64?: string;
-  preprocessedNiiPath?: string;
+function buildPath(page: NavPage, jobId: string | null, reportId: string | null): string {
+  if (page === 'dashboard') return '/dashboard';
+  if (page === 'history') return '/history';
+  if (page === 'reports') return reportId ? `/reports/${reportId}` : '/reports';
+  if (page === 'settings') return '/settings';
+  if (page === 'model') return '/model-card';
+  if (page === 'about') return '/about';
+  if (page === 'scan') return jobId ? `/scan/${jobId}` : '/scan';
+  return '/';
 }
 
 export function App() {
-  const [currentPage, setCurrentPage] = useState<NavPage>('home');
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const initial = parseLocation(window.location.pathname);
+  const [currentPage, setCurrentPage] = useState<NavPage>(initial.page);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scanView, setScanView] = useState<ScanView>(initial.jobId ? 'processing' : 'select');
+  const [jobId, setJobId] = useState<string | null>(initial.jobId);
+  const [reportId, setReportId] = useState<string | null>(initial.reportId);
+  const [job, setJob] = useState<JobStatus | null>(null);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [history, setHistory] = useState<HistoryRecord[]>(() => loadHistory());
   const [error, setError] = useState<string | null>(null);
 
-  // Uploaded and preprocessed state
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  
-  // 3D Preprocessing state
-  const [isPreprocessing, setIsPreprocessing] = useState(false);
-  const [preprocessStep, setPreprocessStep] = useState<number>(1);
-  const [preprocessPercent, setPreprocessPercent] = useState<number>(0);
-  const [preprocessStatus, setPreprocessStatus] = useState<string>('');
-  const [preprocessedData, setPreprocessedData] = useState<PreprocessedData | null>(null);
-
-  // Prediction & XAI state
-  const [, setIsPredicting] = useState(false);
-  const [predictionData, setPredictionData] = useState<PredictionResultData | null>(null);
-
-  // Session History
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
-
-  const handleFileSelect = (file: File) => {
-    setSelectedFile(file);
-    setError(null);
-  };
-
-  const handleClearFile = () => {
-    setSelectedFile(null);
-    setError(null);
-  };
-
-  const handleStartProcess = async () => {
-    if (!selectedFile) return;
-
-    setError(null);
-    setIsUploading(true);
-
-    try {
-      const formData = new FormData();
-      formData.append('file', selectedFile);
-
-      const uploadRes = await axios.post(`${API_BASE}/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-
-      const { path, is_nifti, filename } = uploadRes.data;
-      setIsUploading(false);
-
-      if (is_nifti) {
-        // Switch to Preprocess page with live step simulation during backend call
-        setCurrentPage('preprocess');
-        setIsPreprocessing(true);
-        setPreprocessStep(2);
-        setPreprocessPercent(25);
-        setPreprocessStatus('Performing skull stripping (brain extraction)...');
-
-        const stepTimer1 = setTimeout(() => {
-          setPreprocessStep(3);
-          setPreprocessPercent(55);
-          setPreprocessStatus('Standardizing intensity normalization...');
-        }, 1500);
-
-        const stepTimer2 = setTimeout(() => {
-          setPreprocessStep(4);
-          setPreprocessPercent(85);
-          setPreprocessStatus('Registering volume to MNI template space...');
-        }, 3000);
-
-        try {
-          const prepRes = await axios.post(`${API_BASE}/preprocess`, {
-            file_path: path,
-            is_nifti: true
-          });
-
-          clearTimeout(stepTimer1);
-          clearTimeout(stepTimer2);
-
-          setPreprocessStep(5);
-          setPreprocessPercent(100);
-          setPreprocessStatus('Preprocessing completed successfully');
-          setIsPreprocessing(false);
-
-          const fullPrepData: PreprocessedData = {
-            ...prepRes.data,
-            filename: filename || selectedFile.name
-          };
-          setPreprocessedData(fullPrepData);
-
-        } catch (err: any) {
-          clearTimeout(stepTimer1);
-          clearTimeout(stepTimer2);
-          setIsPreprocessing(false);
-          throw err;
+  const syncUrl = useCallback(
+    (page: NavPage, id: string | null, repId: string | null = null, replace = false) => {
+      const target = buildPath(page, id, repId);
+      if (window.location.pathname !== target) {
+        if (replace) {
+          window.history.replaceState(null, '', target);
+        } else {
+          window.history.pushState(null, '', target);
         }
-
-      } else {
-        // PNG 2D Slice uploaded directly
-        const prepRes = await axios.post(`${API_BASE}/preprocess`, {
-          file_path: path,
-          is_nifti: false
-        });
-
-        const fullPrepData: PreprocessedData = {
-          slice_png_path: prepRes.data.slice_png_path,
-          filename: filename || selectedFile.name
-        };
-        setPreprocessedData(fullPrepData);
-
-        // Run prediction immediately
-        await runPrediction(prepRes.data.slice_png_path, filename || selectedFile.name);
       }
+    },
+    []
+  );
 
-    } catch (err: any) {
-      console.error(err);
-      setIsUploading(false);
-      setIsPreprocessing(false);
-      setError(err.response?.data?.detail || err.message || "An error occurred during processing.");
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseLocation(window.location.pathname);
+      setCurrentPage(next.page);
+      setReportId(next.reportId);
+      setError(null);
+      if (next.page === 'scan') {
+        if (next.jobId) {
+          setJobId(next.jobId);
+          setScanView('processing');
+        } else {
+          setJobId(null);
+          setJob(null);
+          setScanView('select');
+        }
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    metaApi
+      .health()
+      .then(setHealth)
+      .catch(() => setHealth(null));
+  }, []);
+
+  useEffect(() => {
+    if (!jobId || currentPage !== 'scan') return;
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const tick = async () => {
+      try {
+        const status = await jobsApi.get(jobId);
+        if (cancelled) return;
+        setJob(status);
+        if (status.stage === 'ready' && status.prediction_ready) {
+          setHistory(saveJobToHistory(status));
+        }
+        setScanView((view) => {
+          if (status.stage === 'preprocessed') return 'choice';
+          if (status.stage === 'ready') return 'results';
+          if (view === 'choice' && (status.stage === 'slicing' || status.stage === 'predicting')) {
+            return 'processing';
+          }
+          if (status.stage === 'error') return 'processing';
+          return view;
+        });
+        if (status.stage === 'error') setError(status.error);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Lost contact with the local API.');
+        }
+      } finally {
+        if (!cancelled) timer = window.setTimeout(tick, 900);
+      }
+    };
+
+    void tick();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [jobId, currentPage]);
+
+  const resetScan = async () => {
+    if (jobId) {
+      try {
+        await jobsApi.delete(jobId);
+      } catch {
+        // Expired jobs are fine to forget.
+      }
+      setHistory(removeHistoryItem(jobId));
     }
+    setJobId(null);
+    setJob(null);
+    setScanView('select');
+    setError(null);
+    setCurrentPage('scan');
+    syncUrl('scan', null);
   };
 
-  const runPrediction = async (slicePath: string, currentFilename?: string) => {
-    setIsPredicting(true);
+  const handleNavigate = (page: NavPage) => {
+    setCurrentPage(page);
     setError(null);
-    setCurrentPage('prediction');
+    if (page === 'scan' && !jobId) setScanView('select');
+    if (page === 'reports' && !reportId && history[0]) {
+      setReportId(history[0].job_id);
+      syncUrl(page, null, history[0].job_id);
+      return;
+    }
+    syncUrl(page, page === 'scan' ? jobId : null, page === 'reports' ? reportId : null);
+  };
 
+  const startJob = async (draft: InspectResponse, alreadyPreprocessed: boolean | null) => {
+    setError(null);
+    const created = await jobsApi.createFromDraft(draft, alreadyPreprocessed);
+    setJobId(created.job_id);
+    setJob(null);
+    setScanView('processing');
+    setCurrentPage('scan');
+    syncUrl('scan', created.job_id);
+  };
+
+  const continueToPredict = async () => {
+    if (!jobId) return;
+    setError(null);
     try {
-      const res = await axios.post(`${API_BASE}/predict`, { slice_png_path: slicePath });
-      const pred: PredictionResultData = res.data;
-      setPredictionData(pred);
-      setIsPredicting(false);
-
-      // Save to Session History
-      const newEntry: HistoryEntry = {
-        id: Date.now().toString(),
-        filename: currentFilename || preprocessedData?.filename || selectedFile?.name || 'MRI Scan',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        prediction: pred,
-        previewBase64: preprocessedData?.preview_base64,
-        preprocessedNiiPath: preprocessedData?.preprocessed_nii_path
-      };
-
-      setHistory(prev => [newEntry, ...prev]);
-
-    } catch (err: any) {
-      console.error(err);
-      setIsPredicting(false);
-      setError(err.response?.data?.detail || err.message || "An error occurred during prediction.");
+      const updated = await jobsApi.predict(jobId);
+      setJob(updated);
+      setScanView(updated.stage === 'ready' ? 'results' : 'processing');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not start prediction.');
     }
   };
 
-  const handleDownloadNifti = () => {
-    if (!preprocessedData?.preprocessed_nii_path) return;
-    // Download preprocessed NIFTI file
-    const link = document.createElement('a');
-    link.href = `${API_BASE}/download?path=${encodeURIComponent(preprocessedData.preprocessed_nii_path)}`;
-    link.download = preprocessedData.filename 
-      ? `preprocessed_${preprocessedData.filename}`
-      : 'preprocessed_mri.nii.gz';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleSelectHistoryItem = (item: HistoryEntry) => {
-    setPredictionData(item.prediction);
-    if (item.previewBase64) {
-      setPreprocessedData(prev => ({
-        slice_png_path: prev?.slice_png_path || '',
-        preview_base64: item.previewBase64,
-        filename: item.filename,
-        preprocessed_nii_path: item.preprocessedNiiPath
-      }));
-    }
-    setCurrentPage('prediction');
-  };
-
-  const handleResetForNewScan = () => {
-    setSelectedFile(null);
+  const startXai = async (method: XaiMethod, quality: XaiQuality) => {
+    if (!jobId) return;
     setError(null);
-    setCurrentPage('upload');
+    try {
+      await jobsApi.startXai(jobId, method, quality);
+      const status = await jobsApi.get(jobId);
+      setJob(status);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not start the explanation.');
+    }
   };
+
+  const openReport = (id: string) => {
+    setReportId(id);
+    setCurrentPage('reports');
+    syncUrl('reports', null, id);
+  };
+
+  const openJob = (id: string) => {
+    setJobId(id);
+    setJob(null);
+    setScanView('processing');
+    setCurrentPage('scan');
+    syncUrl('scan', id);
+  };
+
+  if (currentPage === 'home') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div
+          role="note"
+          className="md:hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-[11px] text-amber-900 flex items-center gap-2"
+        >
+          <Monitor className="w-4 h-4 flex-shrink-0 text-amber-700" />
+          <span>Best viewed on a larger screen (tablet or desktop, ≥ 768 px) for MRI inspection.</span>
+        </div>
+        <HomePage onStart={() => handleNavigate('scan')} onNavigate={handleNavigate} />
+      </MotionConfig>
+    );
+  }
+
+  const activeReport =
+    history.find((item) => item.job_id === reportId) ?? history[0] ?? null;
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] text-slate-800 flex flex-col md:flex-row font-sans antialiased">
-      {/* Persistent Left Sidebar */}
-      <Sidebar
-        currentPage={currentPage}
-        onNavigate={(page) => {
-          setCurrentPage(page);
-          setError(null);
-        }}
-        isOpenMobile={isMobileSidebarOpen}
-        onToggleMobile={() => setIsMobileSidebarOpen(prev => !prev)}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F5F7FF] text-[#202D4D] flex flex-col md:flex-row font-sans antialiased">
+        <Sidebar
+          currentPage={currentPage}
+          onNavigate={handleNavigate}
+          isOpenMobile={mobileOpen}
+          onToggleMobile={() => setMobileOpen((prev) => !prev)}
+          hasResult={Boolean(job?.prediction_ready)}
+        />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Header Bar */}
-        <header className="md:hidden flex items-center justify-between px-5 py-4 bg-white border-b border-[#e2eaf4] sticky top-0 z-20">
-          <button
-            onClick={() => setIsMobileSidebarOpen(true)}
-            className="p-2 -ml-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            aria-label="Open navigation menu"
+        <div className="flex-1 flex flex-col min-w-0">
+          <header className="md:hidden flex items-center justify-between px-5 py-4 bg-white border-b border-[#E5E9F5] sticky top-0 z-20">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="p-2 -ml-2 rounded-lg text-[#5A6582] hover:text-[#202D4D] hover:bg-[#F5F7FF]"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <span className="font-bold text-sm text-[#202D4D]">NeuroVision AI</span>
+            <div className="w-5" />
+          </header>
+
+          <div
+            role="note"
+            className="md:hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-[11px] text-amber-900 flex items-center gap-2"
           >
-            <Menu className="w-5 h-5" />
-          </button>
-          <span className="font-bold text-sm text-[#0f2445]">Alzheimer's Detection</span>
-          <div className="w-5" />
-        </header>
+            <Monitor className="w-4 h-4 flex-shrink-0 text-amber-700" />
+            <span>Best viewed on a larger screen (tablet or desktop, ≥ 768 px) for MRI inspection.</span>
+          </div>
 
-        {/* Dynamic Page Views */}
-        <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
-          {/* Error Banner */}
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs">
-              <div className="flex items-center gap-3">
-                <AlertTriangle className="w-5 h-5 flex-shrink-0 text-red-500" />
-                <span>{error}</span>
+          <div className="hidden md:flex items-center justify-between px-8 py-3.5 border-b border-[#E5E9F5] bg-white/80 backdrop-blur">
+            <p className="text-xs text-[#5A6582]">
+              Research prototype · single axial mid-slice · local inference · auto-deleted after 1 hour
+            </p>
+            <div className="flex items-center gap-3 text-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E9F5] bg-[#F5F7FF] px-3 py-1">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    health?.status === 'ok' ? 'bg-teal-500' : 'bg-amber-400'
+                  }`}
+                />
+                <span className="font-medium text-[#202D4D]">
+                  {health?.status === 'ok'
+                    ? `Model ready · TF ${health.tf_version ?? ''}`
+                    : health
+                      ? 'API degraded'
+                      : 'Connecting to local API…'}
+                </span>
               </div>
-              <button onClick={() => setError(null)} className="text-red-400 hover:text-red-700">
-                <X className="w-4 h-4" />
+              <button
+                onClick={() => handleNavigate('settings')}
+                className="p-1.5 rounded-full border border-[#E5E9F5] bg-white text-[#5A6582] hover:text-[#7955E8]"
+                aria-label="Runtime status and settings"
+              >
+                <Bell className="w-4 h-4" />
               </button>
+              <div
+                className="w-8 h-8 rounded-full nv-gradient-bg text-white text-xs font-bold flex items-center justify-center"
+                title="NeuroVision AI Local Session"
+              >
+                NV
+              </div>
             </div>
-          )}
+          </div>
 
-          {currentPage === 'home' && (
-            <HomePage onNavigate={(page) => setCurrentPage(page)} />
-          )}
+          <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
+            {error && (
+              <div
+                role="alert"
+                className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <AlertTriangle className="w-5 h-5 flex-shrink-0 text-amber-700" />
+                  <span>{error}</span>
+                </div>
+                <button
+                  onClick={() => setError(null)}
+                  className="text-amber-700 hover:text-amber-950"
+                  aria-label="Dismiss error"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
 
-          {currentPage === 'upload' && (
-            <UploadPage
-              onFileSelected={handleFileSelect}
-              isLoading={isUploading}
-              selectedFile={selectedFile}
-              onClearFile={handleClearFile}
-              onStartProcess={handleStartProcess}
-            />
-          )}
+            {currentPage === 'dashboard' && (
+              <DashboardPage
+                history={history}
+                onNewAnalysis={() => {
+                  setJobId(null);
+                  setJob(null);
+                  setScanView('select');
+                  handleNavigate('scan');
+                }}
+                onOpenHistory={() => handleNavigate('history')}
+                onOpenReport={openReport}
+              />
+            )}
 
-          {currentPage === 'preprocess' && (
-            <PreprocessingPage
-              isProcessing={isPreprocessing}
-              progressStep={preprocessStep}
-              progressPercent={preprocessPercent}
-              statusText={preprocessStatus}
-              preprocessedData={preprocessedData}
-              onDownloadNifti={handleDownloadNifti}
-              onRunPrediction={() => {
-                if (preprocessedData?.slice_png_path) {
-                  runPrediction(preprocessedData.slice_png_path, preprocessedData.filename);
-                }
-              }}
-            />
-          )}
+            {currentPage === 'scan' && (
+              <>
+                {scanView === 'select' && <UploadPage onStart={startJob} />}
+                {scanView === 'processing' && job && (
+                  <ProcessingPage
+                    job={job}
+                    onCancel={() => {
+                      void resetScan();
+                    }}
+                  />
+                )}
+                {scanView === 'processing' && !job && (
+                  <div className="nv-card p-8 text-sm text-[#5A6582]">
+                    Starting the job and loading the model…
+                  </div>
+                )}
+                {scanView === 'choice' && job && (
+                  <ChoicePage
+                    job={job}
+                    onContinueToPredict={continueToPredict}
+                    onDelete={resetScan}
+                  />
+                )}
+                {scanView === 'results' && job?.prediction && (
+                  <ResultsPage
+                    job={job}
+                    onNewScan={() => {
+                      void resetScan();
+                    }}
+                    onDelete={() => {
+                      void resetScan();
+                    }}
+                    onOpenModelCard={() => handleNavigate('model')}
+                    onOpenReport={() => openReport(job.job_id)}
+                    onStartXai={(method, quality) => {
+                      void startXai(method, quality);
+                    }}
+                  />
+                )}
+              </>
+            )}
 
-          {currentPage === 'prediction' && (
-            <PredictionPage
-              prediction={predictionData}
-              originalImageBase64={preprocessedData?.preview_base64}
-              onNavigateToXai={() => setCurrentPage('xai')}
-              onAnalyzeAnother={handleResetForNewScan}
-            />
-          )}
+            {currentPage === 'history' && (
+              <HistoryPage
+                history={history}
+                onNewAnalysis={() => handleNavigate('scan')}
+                onOpenReport={openReport}
+                onOpenJob={openJob}
+                onRemove={(id) => setHistory(removeHistoryItem(id))}
+              />
+            )}
 
-          {currentPage === 'xai' && (
-            <XaiPage
-              prediction={predictionData}
-              originalImageBase64={preprocessedData?.preview_base64}
-              onUploadRedirect={() => setCurrentPage('upload')}
-            />
-          )}
+            {currentPage === 'reports' && (
+              <ReportPage
+                record={activeReport}
+                onBackToHistory={() => handleNavigate('history')}
+                onNewAnalysis={() => handleNavigate('scan')}
+              />
+            )}
 
-          {currentPage === 'history' && (
-            <HistoryPage
-              history={history}
-              onSelectHistoryItem={handleSelectHistoryItem}
-              onClearHistory={() => setHistory([])}
-              onNavigateToUpload={() => setCurrentPage('upload')}
-            />
-          )}
+            {currentPage === 'settings' && (
+              <SettingsPage
+                health={health}
+                historyCount={history.length}
+                onClearHistory={() => setHistory(clearHistory())}
+              />
+            )}
 
-          {currentPage === 'about' && (
-            <AboutPage />
-          )}
-        </main>
+            {currentPage === 'model' && <ModelCardPage />}
+            {currentPage === 'about' && <AboutPage />}
+
+            <footer className="mt-10 border-t border-[#E5E9F5] pt-4 text-[11px] text-[#5A6582] flex flex-wrap items-center justify-between gap-2">
+              <span>NeuroVision AI v2.0 · research and decision-support only · not a diagnostic device</span>
+              <span>Processed locally on this computer; auto-deleted after 1 hour.</span>
+            </footer>
+          </main>
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 }
 

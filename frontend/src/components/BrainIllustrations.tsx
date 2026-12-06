@@ -1,161 +1,181 @@
-export const BrainLogoIcon = ({ className = "w-6 h-6 text-blue-600" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+
+export const BrainLogoIcon = ({ className = 'w-6 h-6 text-[#7955E8]' }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M9.5 2A4.5 4.5 0 0 0 5 6.5a4.48 4.48 0 0 0 .5 2A4.5 4.5 0 0 0 3 12a4.5 4.5 0 0 0 2.5 4 4.5 4.5 0 0 0 4 4.5v-1.5" />
     <path d="M14.5 2A4.5 4.5 0 0 1 19 6.5a4.48 4.48 0 0 1-.5 2A4.5 4.5 0 0 1 21 12a4.5 4.5 0 0 1-2.5 4 4.5 4.5 0 0 1-4 4.5v-1.5" />
     <path d="M12 4v16" />
-    <path d="M9.5 7.5A2.5 2.5 0 0 1 12 10" />
-    <path d="M14.5 7.5A2.5 2.5 0 0 0 12 10" />
-    <path d="M9.5 15a2.5 2.5 0 0 0 2.5-2" />
-    <path d="M14.5 15a2.5 2.5 0 0 1-2.5-2" />
-    <path d="M5.5 12h2" />
-    <path d="M16.5 12h2" />
+    <circle cx="9" cy="8.5" r="1" fill="currentColor" />
+    <circle cx="15" cy="8.5" r="1" fill="currentColor" />
+    <circle cx="8.5" cy="14" r="1" fill="currentColor" />
+    <circle cx="15.5" cy="14" r="1" fill="currentColor" />
   </svg>
 );
 
-// Brain Watermark in top-right of inner view headers
-export const BrainWatermark = ({ className = "w-14 h-14 text-blue-200/60" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M19 5A9 9 0 0 0 10 14a8.9 8.9 0 0 0 1 4 9 9 0 0 0-5 8 9 9 0 0 0 5 8 9 9 0 0 0 8 9v-3" />
-    <path d="M29 5A9 9 0 0 1 38 14a8.9 8.9 0 0 1-1 4 9 9 0 0 1 5 8 9 9 0 0 1-5 8 9 9 0 0 1-8 9v-3" />
-    <path d="M24 8v32" />
-    <path d="M19 15a5 5 0 0 1 5 5" />
-    <path d="M29 15a5 5 0 0 0-5 5" />
-    <path d="M19 30a5 5 0 0 0 5-4" />
-    <path d="M29 30a5 5 0 0 1-5-4" />
-    <path d="M11 24h4" />
-    <path d="M33 24h4" />
-    <circle cx="15" cy="18" r="1.5" fill="currentColor" />
-    <circle cx="33" cy="18" r="1.5" fill="currentColor" />
-    <circle cx="17" cy="30" r="1.5" fill="currentColor" />
-    <circle cx="31" cy="30" r="1.5" fill="currentColor" />
+export const BrainWatermark = ({ className = 'w-32 h-32 text-[#7955E8]/12' }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 120 120"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M58 18C42 14 26 24 22 40c-9 6-14 18-10 30 3 9 11 16 20 18 5 10 16 16 26 14V18z" />
+    <path d="M62 18c16-4 32 6 36 22 9 6 14 18 10 30-3 9-11 16-20 18-5 10-16 16-26 14V18z" />
+    <path d="M34 44c10-2 16 5 24 3" />
+    <path d="M26 64c12 4 20-3 32 0" />
+    <path d="M86 44c-10-2-16 5-24 3" />
+    <path d="M94 64c-12 4-20-3-32 0" />
+    <circle cx="38" cy="36" r="2.2" fill="currentColor" />
+    <circle cx="82" cy="36" r="2.2" fill="currentColor" />
+    <circle cx="44" cy="72" r="2.2" fill="currentColor" />
+    <circle cx="76" cy="72" r="2.2" fill="currentColor" />
   </svg>
 );
 
-// Brain Hero Illustration: Rich blue neuroscience graphic with glowing nodes & neural network
-export const BrainHeroGraphic = () => (
-  <div className="relative w-full max-w-md lg:max-w-lg aspect-square flex items-center justify-center select-none">
-    {/* Ambient Glows */}
-    <div className="absolute w-72 h-72 rounded-full bg-blue-400/20 blur-3xl -top-6 -right-6 pointer-events-none animate-pulse" />
-    <div className="absolute w-60 h-60 rounded-full bg-cyan-400/20 blur-2xl bottom-4 left-6 pointer-events-none" />
+export const BrainHeroGraphic = () => {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [zoomed, setZoomed] = useState(false);
 
-    {/* Decorative Circular Waves */}
-    <div className="absolute w-80 h-80 rounded-full border border-blue-200/40 pointer-events-none" />
-    <div className="absolute w-96 h-96 rounded-full border border-dashed border-blue-200/30 pointer-events-none animate-[spin_60s_linear_infinite]" />
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * -14;
+    setTilt({ x: ny, y: nx });
+  };
 
-    {/* SVG Brain Neural Graphic */}
-    <svg className="w-full h-full drop-shadow-2xl z-10" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="brainGrad" x1="50" y1="50" x2="350" y2="350" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="40%" stopColor="#2563eb" />
-          <stop offset="85%" stopColor="#1d4ed8" />
-          <stop offset="100%" stopColor="#1e3a8a" />
-        </linearGradient>
-        <radialGradient id="coreGlow" cx="50%" cy="45%" r="45%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="25%" stopColor="#93c5fd" stopOpacity="0.7" />
-          <stop offset="60%" stopColor="#3b82f6" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="#1e40af" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="synapseLine" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.2" />
-        </linearGradient>
-        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
-      </defs>
+  return (
+    <div
+      className="relative w-full max-w-md lg:max-w-lg aspect-square flex items-center justify-center select-none cursor-pointer"
+      onMouseMove={handleMove}
+      onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+      onClick={() => setZoomed((z) => !z)}
+      title="Move pointer to tilt · Click to zoom"
+    >
+      {/* Ambient Violet & Blue Glows */}
+      <div className="absolute w-72 h-72 rounded-full bg-[#7955E8]/20 blur-3xl -top-2 right-2 pointer-events-none motion-safe:animate-pulse" />
+      <div className="absolute w-64 h-64 rounded-full bg-[#5278EA]/20 blur-3xl bottom-4 left-4 pointer-events-none" />
 
-      {/* Internal glow sphere */}
-      <circle cx="200" cy="190" r="130" fill="url(#coreGlow)" />
+      {/* Orbital Rings */}
+      <div className="absolute w-[340px] h-[340px] rounded-full border border-[#7955E8]/15 pointer-events-none" />
+      <div className="absolute w-[400px] h-[400px] rounded-full border border-dashed border-[#5278EA]/20 pointer-events-none motion-safe:animate-[spin_70s_linear_infinite]" />
 
-      {/* Main Brain Lobes Outline & Ridges (Left & Right Hemispheres) */}
-      <g stroke="url(#brainGrad)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.85">
-        {/* Left Hemisphere Outer Lobes */}
-        <path d="M195 90 C165 75, 125 85, 95 115 C65 145, 60 185, 68 215 C75 245, 95 265, 115 285 C135 305, 160 315, 185 320 C190 321, 195 320, 195 310 Z" />
-        {/* Right Hemisphere Outer Lobes */}
-        <path d="M205 90 C235 75, 275 85, 305 115 C335 145, 340 185, 332 215 C325 245, 305 265, 285 285 C265 305, 240 315, 215 320 C210 321, 205 320, 205 310 Z" />
-        {/* Longitudinal Fissure (Center Divider) */}
-        <path d="M200 88 C198 120, 202 160, 200 200 C198 240, 202 280, 200 320" strokeWidth="2.5" strokeDasharray="3 3" opacity="0.6" />
-      </g>
+      <motion.div
+        animate={{
+          rotateX: tilt.x,
+          rotateY: tilt.y,
+          scale: zoomed ? 1.07 : 1,
+          y: [0, -6, 0],
+        }}
+        transition={{
+          y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
+          rotateX: { type: 'spring', stiffness: 160, damping: 20 },
+          rotateY: { type: 'spring', stiffness: 160, damping: 20 },
+          scale: { type: 'spring', stiffness: 200, damping: 22 },
+        }}
+        className="w-full h-full flex items-center justify-center z-10"
+      >
+        <svg
+          className="w-full h-full drop-shadow-[0_24px_48px_rgba(121,85,232,0.28)]"
+          viewBox="0 0 420 420"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="3D glowing anatomical brain with neural network synapses"
+        >
+          <defs>
+            <radialGradient id="nvCoreGlow" cx="50%" cy="46%" r="48%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+              <stop offset="30%" stopColor="#c4b5fd" stopOpacity="0.75" />
+              <stop offset="65%" stopColor="#5278ea" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#7955e8" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="nvBrainLobe" x1="80" y1="80" x2="340" y2="330" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="45%" stopColor="#5278ea" />
+              <stop offset="100%" stopColor="#7955e8" />
+            </linearGradient>
+            <linearGradient id="nvBrainFill" x1="90" y1="90" x2="330" y2="320" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.32" />
+              <stop offset="50%" stopColor="#818cf8" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#a855f7" stopOpacity="0.45" />
+            </linearGradient>
+          </defs>
 
-      {/* Sulci and Gyri Curves (Brain Wrinkles) */}
-      <g stroke="#93c5fd" strokeWidth="1.8" strokeLinecap="round" opacity="0.75">
-        {/* Left Side Wrinkles */}
-        <path d="M110 135 C135 130, 155 145, 175 140" />
-        <path d="M85 180 C110 170, 130 190, 170 175" />
-        <path d="M90 225 C120 220, 140 235, 180 220" />
-        <path d="M115 265 C135 255, 160 270, 185 260" />
-        <path d="M140 105 C155 118, 170 110, 185 118" />
+          <circle cx="210" cy="200" r="145" fill="url(#nvCoreGlow)" />
 
-        {/* Right Side Wrinkles */}
-        <path d="M290 135 C265 130, 245 145, 225 140" />
-        <path d="M315 180 C290 170, 270 190, 230 175" />
-        <path d="M310 225 C280 220, 260 235, 220 220" />
-        <path d="M285 265 C265 255, 240 270, 215 260" />
-        <path d="M260 105 C245 118, 230 110, 215 118" />
-      </g>
+          {/* Brain Stem */}
+          <path
+            d="M196 314 C194 338, 190 356, 186 372 L222 372 C218 354, 215 336, 214 314 Z"
+            fill="url(#nvBrainFill)"
+            stroke="url(#nvBrainLobe)"
+            strokeWidth="2.5"
+          />
 
-      {/* Neural Synapses & Network Nodes (AI / Deep Learning Motif) */}
-      <g stroke="url(#synapseLine)" strokeWidth="1.2">
-        <line x1="140" y1="120" x2="190" y2="150" />
-        <line x1="190" y1="150" x2="210" y2="150" />
-        <line x1="210" y1="150" x2="260" y2="120" />
-        <line x1="120" y1="180" x2="165" y2="195" />
-        <line x1="165" y1="195" x2="200" y2="175" />
-        <line x1="200" y1="175" x2="235" y2="195" />
-        <line x1="235" y1="195" x2="280" y2="180" />
-        <line x1="135" y1="240" x2="170" y2="230" />
-        <line x1="170" y1="230" x2="200" y2="250" />
-        <line x1="200" y1="250" x2="230" y2="230" />
-        <line x1="230" y1="230" x2="265" y2="240" />
-        <line x1="160" y1="285" x2="200" y2="270" />
-        <line x1="200" y1="270" x2="240" y2="285" />
+          {/* Left & Right Hemispheres */}
+          <g fill="url(#nvBrainFill)" stroke="url(#nvBrainLobe)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M204 94 C168 78, 126 92, 98 124 C70 156, 66 196, 76 228 C84 256, 102 276, 124 294 C146 312, 174 322, 198 320 C202 320, 204 316, 204 308 Z" />
+            <path d="M216 94 C252 78, 294 92, 322 124 C350 156, 354 196, 344 228 C336 256, 318 276, 296 294 C274 312, 246 322, 222 320 C218 320, 216 316, 216 308 Z" />
+          </g>
 
-        {/* Cross connections */}
-        <line x1="190" y1="150" x2="200" y2="175" />
-        <line x1="210" y1="150" x2="200" y2="175" />
-        <line x1="165" y1="195" x2="170" y2="230" />
-        <line x1="235" y1="195" x2="230" y2="230" />
-      </g>
+          {/* Cortical Folds (Sulci) */}
+          <g stroke="#c4b5fd" strokeWidth="2.2" strokeLinecap="round" opacity="0.85">
+            <path d="M116 142 C142 135, 162 152, 186 144" />
+            <path d="M90 186 C118 176, 140 198, 182 182" />
+            <path d="M96 234 C126 226, 148 244, 188 228" />
+            <path d="M124 274 C146 264, 168 278, 194 268" />
+            <path d="M304 142 C278 135, 258 152, 234 144" />
+            <path d="M330 186 C302 176, 280 198, 238 182" />
+            <path d="M324 234 C294 226, 272 244, 232 228" />
+            <path d="M296 274 C274 264, 252 278, 226 268" />
+          </g>
 
-      {/* Synaptic Nodes Glowing */}
-      <g fill="#ffffff" filter="url(#glow)">
-        <circle cx="140" cy="120" r="3.5" />
-        <circle cx="260" cy="120" r="3.5" />
-        <circle cx="190" cy="150" r="4" fill="#38bdf8" />
-        <circle cx="210" cy="150" r="4" fill="#38bdf8" />
-        <circle cx="200" cy="175" r="5" fill="#60a5fa" />
-        <circle cx="120" cy="180" r="3" />
-        <circle cx="280" cy="180" r="3" />
-        <circle cx="165" cy="195" r="4" fill="#38bdf8" />
-        <circle cx="235" cy="195" r="4" fill="#38bdf8" />
-        <circle cx="170" cy="230" r="3.5" />
-        <circle cx="230" cy="230" r="3.5" />
-        <circle cx="200" cy="250" r="4.5" fill="#60a5fa" />
-        <circle cx="135" cy="240" r="3" />
-        <circle cx="265" cy="240" r="3" />
-        <circle cx="160" cy="285" r="3" />
-        <circle cx="240" cy="285" r="3" />
-        <circle cx="200" cy="270" r="3.5" />
-      </g>
+          {/* Glowing Neural Network Synapses */}
+          <g stroke="#e0e7ff" strokeWidth="1.4" opacity="0.7">
+            <line x1="145" y1="148" x2="182" y2="178" />
+            <line x1="182" y1="178" x2="152" y2="232" />
+            <line x1="152" y1="232" x2="188" y2="268" />
+            <line x1="275" y1="148" x2="238" y2="178" />
+            <line x1="238" y1="178" x2="268" y2="232" />
+            <line x1="268" y1="232" x2="232" y2="268" />
+            <line x1="182" y1="178" x2="238" y2="178" strokeDasharray="3 3" />
+            <line x1="152" y1="232" x2="268" y2="232" strokeDasharray="3 3" />
+          </g>
 
-      {/* Core Glowing Heart of the Model */}
-      <circle cx="200" cy="175" r="2.5" fill="#ffffff" />
-    </svg>
-  </div>
-);
-
-// Brain outline icon for prediction AD badge
-export const BrainOutlineBadge = ({ className = "w-10 h-10 text-rose-500" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9.5 2A4.5 4.5 0 0 0 5 6.5a4.48 4.48 0 0 0 .5 2A4.5 4.5 0 0 0 3 12a4.5 4.5 0 0 0 2.5 4 4.5 4.5 0 0 0 4 4.5v-1.5" />
-    <path d="M14.5 2A4.5 4.5 0 0 1 19 6.5a4.48 4.48 0 0 1-.5 2A4.5 4.5 0 0 1 21 12a4.5 4.5 0 0 1-2.5 4 4.5 4.5 0 0 1-4 4.5v-1.5" />
-    <path d="M12 4v16" />
-    <path d="M9.5 7.5A2.5 2.5 0 0 1 12 10" />
-    <path d="M14.5 7.5A2.5 2.5 0 0 0 12 10" />
-    <path d="M9.5 15a2.5 2.5 0 0 0 2.5-2" />
-    <path d="M14.5 15a2.5 2.5 0 0 1-2.5-2" />
-  </svg>
-);
+          <g>
+            {[
+              [145, 148, 4.5, '#38bdf8'],
+              [182, 178, 5.5, '#ffffff'],
+              [152, 232, 4.5, '#c084fc'],
+              [188, 268, 4, '#60a5fa'],
+              [275, 148, 4.5, '#38bdf8'],
+              [238, 178, 5.5, '#ffffff'],
+              [268, 232, 4.5, '#c084fc'],
+              [232, 268, 4, '#60a5fa'],
+              [210, 128, 4, '#e0e7ff'],
+              [210, 210, 6, '#ffffff'],
+            ].map(([cx, cy, r, fill], idx) => (
+              <g key={idx}>
+                <circle cx={cx} cy={cy} r={Number(r) * 2.1} fill={String(fill)} opacity="0.25" />
+                <circle cx={cx} cy={cy} r={r} fill={String(fill)} />
+              </g>
+            ))}
+          </g>
+        </svg>
+      </motion.div>
+    </div>
+  );
+};

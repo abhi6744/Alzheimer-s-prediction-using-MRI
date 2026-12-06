@@ -1,17 +1,31 @@
 import { AlertTriangle } from 'lucide-react';
 
-const MedicalDisclaimer = () => {
+interface MedicalDisclaimerProps {
+  compact?: boolean;
+  context?: string;
+}
+
+export function MedicalDisclaimer({ compact = false, context }: MedicalDisclaimerProps) {
   return (
-    <div className="bg-neuro-100 border border-neuro-200 rounded-lg p-4 mt-8 flex items-start space-x-3 text-sm text-slate-600 shadow-md">
-      <AlertTriangle className="text-yellow-500 w-5 h-5 flex-shrink-0 mt-0.5" />
+    <div
+      role="note"
+      className={`rounded-2xl border border-amber-200 bg-amber-50/90 text-amber-950 flex gap-3 ${
+        compact ? 'px-4 py-3 text-xs' : 'px-5 py-4 text-xs leading-5'
+      }`}
+    >
+      <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
       <div>
-        <p className="font-semibold text-slate-700 mb-1">Research & Decision-Support Tool</p>
-        <p>
-          This application is intended for research and educational purposes only. It is <strong>not</strong> a medical device and should not be used for clinical diagnosis. The predictions and explainable AI (XAI) overlays are algorithmic interpretations and must be reviewed by a qualified medical professional.
+        <p className="font-semibold">
+          Research use only{context ? ` · ${context}` : ''}
+        </p>
+        <p className="mt-0.5 text-amber-900">
+          Research and decision-support prototype only. This is not a diagnostic device, not a
+          medical opinion, and must not be used to make clinical decisions. Results are model
+          scores on a single 2D slice, not a radiologist&apos;s reading.
         </p>
       </div>
     </div>
   );
-};
+}
 
 export default MedicalDisclaimer;

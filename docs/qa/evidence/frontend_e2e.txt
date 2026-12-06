@@ -1,0 +1,6 @@
+
+=== Running E2E suite on chromium ===
+=== chromium E2E PASSED ===
+
+=== Running E2E suite on firefox ===
+=== firefox E2E PASSED ===

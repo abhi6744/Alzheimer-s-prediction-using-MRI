@@ -1,0 +1,54 @@
+.......................................                                  [100%]
+============================== warnings summary ===============================
+tests/test_api.py::test_health_and_model_card
+  C:\Users\abhin\OneDrive\Desktop\projects\Alzheimers prediction\project\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_api.py: 6 warnings
+tests/test_golden.py: 3 warnings
+tests/test_qa_comprehensive.py: 25 warnings
+  C:\Users\abhin\OneDrive\Desktop\projects\Alzheimers prediction\project\venv\Lib\site-packages\keras\src\utils\python_utils.py:190: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+    value = float(value)
+
+tests/test_qa_comprehensive.py::test_shap_timeout_returns_friendly_error
+  C:\Users\abhin\OneDrive\Desktop\projects\Alzheimers prediction\project\venv\Lib\site-packages\shap\plots\colors\_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
+    red_blue.set_bad(gray_rgb.tolist(), 1.0)
+
+tests/test_qa_comprehensive.py::test_shap_timeout_returns_friendly_error
+  C:\Users\abhin\OneDrive\Desktop\projects\Alzheimers prediction\project\venv\Lib\site-packages\shap\plots\colors\_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.
+    red_blue.set_over(gray_rgb.tolist(), 1.0)
+
+tests/test_qa_comprehensive.py::test_shap_timeout_returns_friendly_error
+  C:\Users\abhin\OneDrive\Desktop\projects\Alzheimers prediction\project\venv\Lib\site-packages\shap\plots\colors\_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.
+    red_blue.set_under(gray_rgb.tolist(), 1.0)  # "under" is incorrectly used instead of "bad" in the scatter plot
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.9-final-0 _______________
+
+Name                            Stmts   Miss  Cover   Missing
+-------------------------------------------------------------
+app\__init__.py                     0      0   100%
+app\config.py                      59      0   100%
+app\jobs\__init__.py                0      0   100%
+app\jobs\manager.py               451    100    78%   196-197, 295, 316-319, 329-331, 337, 340, 343, 347-348, 350-351, 377-379, 398, 420, 441-443, 526-527, 549-551, 580-581, 630, 632, 634, 651-653, 671-676, 684, 689, 744-835, 845-850, 873, 883, 886, 888, 892, 894
+app\main.py                        56     15    73%   34-35, 64, 74-75, 95-106
+app\models\__init__.py              0      0   100%
+app\models\service.py              85     17    80%   56, 58, 107, 109, 111, 115, 119-129, 145
+app\pipeline\__init__.py            0      0   100%
+app\pipeline\preprocessing.py      87     16    82%   40-55, 72, 87, 118, 136-137, 149-150
+app\pipeline\slicing.py            63      0   100%
+app\pipeline\validators.py        143     29    80%   88, 105, 111, 118, 121, 124-125, 154, 187-188, 207-211, 231-233, 239, 241, 266, 274-281
+app\routers\__init__.py             0      0   100%
+app\routers\jobs.py               184     41    78%   43, 106-108, 136, 145, 156, 168-173, 190-191, 193, 201-202, 204, 206, 220, 233-236, 252, 258, 261-264, 269-277, 284-285, 293-294
+app\routers\meta.py                42      7    83%   31-32, 37, 48-49, 77-78
+app\schemas.py                    100      0   100%
+app\xai\__init__.py                 0      0   100%
+app\xai\common.py                  41      8    80%   16, 62-69
+app\xai\gradcam.py                110      4    96%   103, 109, 151, 178
+app\xai\lime_explainer.py          57      6    89%   77, 101, 114, 132, 134, 138
+app\xai\occlusion.py               41      5    88%   40, 42, 56, 73, 82
+app\xai\shap_explainer.py          53     23    57%   55, 59, 65, 73-80, 83, 87-90, 114-130
+-------------------------------------------------------------
+TOTAL                            1572    271    83%
+39 passed, 38 warnings in 169.37s (0:02:49)

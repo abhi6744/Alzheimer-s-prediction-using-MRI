@@ -1,0 +1,231 @@
+{
+  "purpose": "Bidirectional end-to-end verification",
+  "captured_note": "Captured before the SHAP target-class change, so the shap metadata below still shows explained_output=P(CN) and timeout_seconds=240. Current SHAP settings and measured runtimes are in docs/verification_xai.json and docs/verification.md.",
+  "flows": {
+    "png": {
+      "job_id": "21d3f48919b54349986818136792fda9",
+      "detected_type": "png",
+      "is_probably_preprocessed": false,
+      "already_preprocessed": false,
+      "stage": "ready",
+      "error": null,
+      "wall_seconds": 4.2,
+      "timings": {
+        "validate": 0.044,
+        "slicing": 0.262,
+        "prediction": 3.03,
+        "total": 3.322
+      },
+      "prediction": {
+        "label": "AD",
+        "p_ad": 0.9804448876529932,
+        "p_cn": 0.019555112347006798,
+        "confidence": 0.9804448876529932,
+        "low_confidence": false,
+        "predicted_index": 0,
+        "sigmoid_is_probability_of": "CN",
+        "threshold": 0.5,
+        "model_input": "224x224x3 float32 RGB, raw 0..255, no /255; each backbone applies its own preprocess_input",
+        "disclaimer": "Research and decision-support prototype only. This is not a diagnostic device, not a medical opinion, and must not be used to make clinical decisions. Results are model scores on a single 2D slice, not a radiologist's reading."
+      },
+      "can_download_preprocessed": false,
+      "has_orthogonal_preview": false
+    },
+    "preprocessed_nifti": {
+      "job_id": "3739585b8e8749cea818ec2bc6fe53dc",
+      "detected_type": "nifti",
+      "is_probably_preprocessed": true,
+      "already_preprocessed": true,
+      "stage": "ready",
+      "error": null,
+      "wall_seconds": 10.8,
+      "timings": {
+        "validate": 1.449,
+        "preprocessing": 0.0,
+        "slicing": 4.262,
+        "prediction": 2.801,
+        "total": 7.082
+      },
+      "prediction": {
+        "label": "AD",
+        "p_ad": 0.953213132917881,
+        "p_cn": 0.04678686708211899,
+        "confidence": 0.953213132917881,
+        "low_confidence": false,
+        "predicted_index": 0,
+        "sigmoid_is_probability_of": "CN",
+        "threshold": 0.5,
+        "model_input": "224x224x3 float32 RGB, raw 0..255, no /255; each backbone applies its own preprocess_input",
+        "disclaimer": "Research and decision-support prototype only. This is not a diagnostic device, not a medical opinion, and must not be used to make clinical decisions. Results are model scores on a single 2D slice, not a radiologist's reading."
+      },
+      "can_download_preprocessed": true,
+      "has_orthogonal_preview": true
+    },
+    "raw_nifti": {
+      "job_id": "31dca5889b13438c8889bc58de1cf940",
+      "detected_type": "nifti",
+      "is_probably_preprocessed": false,
+      "already_preprocessed": false,
+      "stage": "ready",
+      "error": null,
+      "wall_seconds": 436.9,
+      "timings": {
+        "validate": 5.124,
+        "preprocessing": 413.694,
+        "slicing": 3.93,
+        "prediction": 7.416,
+        "total": 425.073
+      },
+      "prediction": {
+        "label": "AD",
+        "p_ad": 0.9357859045267105,
+        "p_cn": 0.06421409547328949,
+        "confidence": 0.9357859045267105,
+        "low_confidence": false,
+        "predicted_index": 0,
+        "sigmoid_is_probability_of": "CN",
+        "threshold": 0.5,
+        "model_input": "224x224x3 float32 RGB, raw 0..255, no /255; each backbone applies its own preprocess_input",
+        "disclaimer": "Research and decision-support prototype only. This is not a diagnostic device, not a medical opinion, and must not be used to make clinical decisions. Results are model scores on a single 2D slice, not a radiologist's reading."
+      },
+      "can_download_preprocessed": true,
+      "has_orthogonal_preview": true
+    }
+  },
+  "xai": {
+    "gradcampp": {
+      "status": "complete",
+      "wall_seconds": 25.1,
+      "reported_seconds": 24.94,
+      "error": null,
+      "images": [
+        "resnet50",
+        "efficientnetb0",
+        "densenet121",
+        "vgg16",
+        "fused"
+      ],
+      "metadata": {
+        "target_class": "AD",
+        "explained_output": "1 - P(CN)",
+        "p_cn": 0.019555149599909782,
+        "p_ad": 0.9804448504000902,
+        "backbones": {
+          "resnet50": {
+            "method": "gradcam",
+            "feature_shape": [
+              7,
+              7,
+              2048
+            ],
+            "grad_abs_max": 0.00017273252888116986,
+            "cam_max": 1.0
+          },
+          "efficientnetb0": {
+            "method": "gradcam++",
+            "feature_shape": [
+              7,
+              7,
+              1280
+            ],
+            "grad_abs_max": 0.0001011164640658535,
+            "cam_max": 1.0
+          },
+          "densenet121": {
+            "method": "gradcam++",
+            "feature_shape": [
+              7,
+              7,
+              1024
+            ],
+            "grad_abs_max": 0.0001467395486542955,
+            "cam_max": 1.0
+          },
+          "vgg16": {
+            "method": "gradcam++",
+            "feature_shape": [
+              14,
+              14,
+              512
+            ],
+            "grad_abs_max": 0.00012521153257694095,
+            "cam_max": 1.0
+          }
+        },
+        "fusion": "equal-weight mean of per-backbone normalised maps",
+        "gradient_scope": "classification head (feature maps frozen)"
+      },
+      "image_status": 200,
+      "image_bytes": 47049
+    },
+    "occlusion": {
+      "status": "complete",
+      "wall_seconds": 342.7,
+      "reported_seconds": 342.513,
+      "error": null,
+      "images": [
+        "overlay",
+        "raw"
+      ],
+      "metadata": {
+        "p_cn": 0.019555112347006798,
+        "p_ad": 0.9804448876529932,
+        "patch_size": 32,
+        "step": 16,
+        "positions": 169,
+        "batch_size": 64,
+        "importance_metric": "abs(original P(CN) - occluded P(CN))"
+      },
+      "image_status": 200,
+      "image_bytes": 33206
+    },
+    "lime": {
+      "status": "complete",
+      "wall_seconds": 141.4,
+      "reported_seconds": 141.202,
+      "error": null,
+      "images": [
+        "overlay",
+        "raw"
+      ],
+      "metadata": {
+        "target_class": "AD",
+        "predicted_class": "AD",
+        "p_cn": 0.019555112347006798,
+        "p_ad": 0.9804448876529932,
+        "num_samples": 120,
+        "num_features": 5,
+        "positive_only": true,
+        "hide_color": 0,
+        "top_labels": 2,
+        "random_seed": 42,
+        "explained_output": "1 - P(CN)"
+      },
+      "image_status": 200,
+      "image_bytes": 29996
+    },
+    "shap": {
+      "status": "complete",
+      "wall_seconds": 220.0,
+      "reported_seconds": 219.71,
+      "error": null,
+      "images": [
+        "overlay",
+        "raw"
+      ],
+      "metadata": {
+        "p_cn": 0.019555112347006798,
+        "p_ad": 0.9804448876529932,
+        "max_evals": 60,
+        "masker": "blur(32,32)",
+        "explained_output": "P(CN)",
+        "timeout_seconds": 240,
+        "experimental": true
+      },
+      "image_status": 200,
+      "image_bytes": 32345
+    }
+  },
+  "startup_seconds": 232.6,
+  "total_seconds": 1414.7
+}

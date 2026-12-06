@@ -1,0 +1,65 @@
+{
+  "data": {
+    "source": "Preprocessed 3D NIfTI volumes from the actual_1 notebook; 2D axial mid-slices from ml_project_AD",
+    "input": "224x224x3 grayscale slice replicated across RGB, raw 0..255",
+    "classes": ["AD", "CN"],
+    "label_mapping": {
+      "training_class_names": ["AD", "CN"],
+      "sigmoid_output": "P(CN)",
+      "p_ad": "1 - sigmoid",
+      "decision_rule": "AD when P(CN) < 0.5, otherwise CN",
+      "empirical_check": "Local fixtures: I10867878 slice -> P(AD)=0.9804; I7783 slice -> P(CN)=0.9638"
+    },
+    "split": {
+      "train_fraction": 0.8,
+      "validation_fraction": 0.2,
+      "seed": 42,
+      "batch_size": 16,
+      "validation_support": 584
+    },
+    "architecture": {
+      "name": "Ensemble_MRI_Classifier",
+      "backbones": ["ResNet50", "EfficientNetB0", "DenseNet121", "VGG16"],
+      "fusion": "global average pool per backbone -> concatenate (4864) -> Dense(256) -> Dropout -> Dense(1, sigmoid)",
+      "total_params": 50635172,
+      "trainable_params": 1245697,
+      "non_trainable_params": 49389475,
+      "backbones_frozen": true
+    }
+  },
+  "validation": {
+    "epochs": 20,
+    "final_epoch": {
+      "train_accuracy": 0.8094,
+      "train_auc": 0.9135,
+      "train_loss": 0.3552,
+      "val_accuracy": 0.8425,
+      "val_auc": 0.9309,
+      "val_loss": 0.3353
+    },
+    "best_val_auc_epoch": {
+      "epoch": 19,
+      "val_accuracy": 0.8459,
+      "val_auc": 0.9321,
+      "val_loss": 0.336
+    },
+    "classification_report": {
+      "accuracy": 0.84,
+      "support": 584,
+      "rows_as_printed": [
+        {"label": "CN", "precision": 0.87, "recall": 0.8, "f1": 0.83, "support": 285},
+        {"label": "AD", "precision": 0.82, "recall": 0.88, "f1": 0.85, "support": 299}
+      ]
+    }
+  },
+  "caveats": [
+    "Reported metrics are read from the provided notebook output. The model was not re-trained or re-evaluated in this app.",
+    "The saved classification report prints CN before AD even though training used class_names=['AD','CN']; that saved output may be stale or have reversed row labels. The runtime mapping was confirmed empirically on local fixtures and is the only mapping the app uses.",
+    "Inference uses a single axial mid-slice, not the full 3D volume. A lesion outside that slice cannot influence the score.",
+    "The validation split comes from the same dataset and is not an external or multi-site validation.",
+    "This is a research and decision-support prototype, not a diagnostic device. It must not be used for clinical decisions.",
+    "XAI overlays show model sensitivity, not proven pathology. They are correlational and can reflect acquisition artefacts.",
+    "Uploaded PNG slices are assumed to be produced by the same nibabel axial mid-slice + rot90 + min-max + 224x224 resize method. A different preprocessing or slice level will change the score.",
+    "Class-correlated artefacts in the source dataset may inflate measured performance."
+  ]
+}
