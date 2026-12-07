@@ -101,6 +101,7 @@ export interface ModelCard {
 
 export interface Health {
   status: string;
+  service?: string;
   model_loaded: boolean;
   tf_version: string | null;
   keras_version: string | null;
@@ -111,37 +112,121 @@ export interface Health {
   disclaimer: string;
 }
 
+// Centralized backend base URL from Vite environment variable.
+// Falls back to relative "/api" when unset (local Vite proxy or same-origin hosting).
+const rawBase = (import.meta.env.VITE_API_BASE as string | undefined)?.trim() ?? '';
+export const API_BASE = rawBase.replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  if (normalized === '/api' || normalized.startsWith('/api/')) {
+    return `${API_BASE}${normalized}`;
+  }
+  return `${API_BASE}/api${normalized}`;
+}
+
+export function resolveApiUrl(path: string | null | undefined): string {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE}${normalized}`;
+}
+
+function parseErrorPayload(payload: unknown, fallback: string): string {
+  if (payload && typeof payload === 'object') {
+    const record = payload as Record<string, unknown>;
+    if (typeof record.detail === 'string') return record.detail;
+    if (record.error && typeof record.error === 'object') {
+      const errObj = record.error as Record<string, unknown>;
+      if (typeof errObj.message === 'string') return errObj.message;
+    }
+    if (Array.isArray(record.detail)) {
+      return record.detail
+        .map((item) =>
+          item && typeof item === 'object' && typeof (item as { msg?: unknown }).msg === 'string'
+            ? (item as { msg: string }).msg
+            : 'Invalid input'
+        )
+        .join(', ');
+    }
+  }
+  return fallback;
+}
+
 async function errorMessage(response: Response): Promise<string> {
   try {
     const payload = await response.json();
-    if (typeof payload?.detail === 'string') return payload.detail;
-    if (typeof payload?.error?.message === 'string') return payload.error.message;
-    if (Array.isArray(payload?.detail)) {
-      return payload.detail.map((item: { msg?: string }) => item.msg ?? 'Invalid input').join(', ');
-    }
-    return JSON.stringify(payload);
+    return parseErrorPayload(payload, `${response.status} ${response.statusText}`);
   } catch {
     return `${response.status} ${response.statusText}`;
   }
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(`/api${url}`);
+  const response = await fetch(apiUrl(url));
   if (!response.ok) throw new Error(await errorMessage(response));
   return (await response.json()) as T;
 }
 
 async function send<T>(url: string, init: RequestInit): Promise<T> {
-  const response = await fetch(`/api${url}`, init);
+  const response = await fetch(apiUrl(url), init);
   if (!response.ok) throw new Error(await errorMessage(response));
   return (await response.json()) as T;
 }
 
+function uploadWithProgress<T>(
+  url: string,
+  form: FormData,
+  onProgress?: (percent: number) => void
+): Promise<T> {
+  if (!onProgress || typeof XMLHttpRequest === 'undefined') {
+    return send<T>(url, { method: 'POST', body: form });
+  }
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', apiUrl(url), true);
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText) as T);
+        } catch {
+          reject(new Error('Unexpected response format from AI backend.'));
+        }
+        return;
+      }
+      try {
+        const payload = JSON.parse(xhr.responseText);
+        reject(new Error(parseErrorPayload(payload, `Upload failed (${xhr.status})`)));
+      } catch {
+        reject(new Error(`Upload failed (${xhr.status} ${xhr.statusText})`));
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(new Error('Network error while uploading MRI file. Please check your connection.'));
+    };
+
+    xhr.onabort = () => {
+      reject(new Error('Upload was interrupted. Please try again.'));
+    };
+
+    xhr.send(form);
+  });
+}
+
 export const jobsApi = {
-  inspect(file: File) {
+  inspect(file: File, onProgress?: (percent: number) => void) {
     const form = new FormData();
     form.append('file', file);
-    return send<InspectResponse>('/inspect', { method: 'POST', body: form });
+    return uploadWithProgress<InspectResponse>('/inspect', form, onProgress);
   },
   createFromDraft(draft: InspectResponse, alreadyPreprocessed: boolean | null) {
     const form = new FormData();
@@ -152,13 +237,13 @@ export const jobsApi = {
     }
     return send<CreateJobResponse>('/jobs', { method: 'POST', body: form });
   },
-  create(file: File, alreadyPreprocessed: boolean | null) {
+  create(file: File, alreadyPreprocessed: boolean | null, onProgress?: (percent: number) => void) {
     const form = new FormData();
     form.append('file', file);
     if (alreadyPreprocessed !== null) {
       form.append('already_preprocessed', alreadyPreprocessed ? 'true' : 'false');
     }
-    return send<CreateJobResponse>('/jobs', { method: 'POST', body: form });
+    return uploadWithProgress<CreateJobResponse>('/jobs', form, onProgress);
   },
   get(jobId: string) {
     return getJson<JobStatus>(`/jobs/${jobId}`);
@@ -177,13 +262,13 @@ export const jobsApi = {
     return send<{ deleted: boolean }>(`/jobs/${jobId}`, { method: 'DELETE' });
   },
   sliceUrl(jobId: string) {
-    return `/api/jobs/${jobId}/slice.png`;
+    return apiUrl(`/jobs/${jobId}/slice.png`);
   },
   orthogonalUrl(jobId: string) {
-    return `/api/jobs/${jobId}/preview/orthogonal`;
+    return apiUrl(`/jobs/${jobId}/preview/orthogonal`);
   },
   preprocessedUrl(jobId: string) {
-    return `/api/jobs/${jobId}/preprocessed.nii.gz`;
+    return apiUrl(`/jobs/${jobId}/preprocessed.nii.gz`);
   },
 };
 

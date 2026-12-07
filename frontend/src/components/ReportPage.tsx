@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Download, Info, Printer } from 'lucide-react';
-import { jobsApi } from '../api';
+import { jobsApi, resolveApiUrl } from '../api';
 import type { JobStatus, XaiMethod } from '../api';
 import type { HistoryRecord } from '../historyStore';
 import MedicalDisclaimer from './MedicalDisclaimer';
@@ -156,7 +156,7 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
                 const x = liveJob.xai[m];
                 const keys = x ? Object.keys(x.images) : [];
                 const key = keys.find((k) => k.includes('fused')) ?? keys[0] ?? '';
-                const imgUrl = x?.images[key] || x?.image_url;
+                const imgUrl = resolveApiUrl(x?.images[key] || x?.image_url);
                 if (x?.status !== 'complete' || !imgUrl) return null;
                 return (
                   <figure

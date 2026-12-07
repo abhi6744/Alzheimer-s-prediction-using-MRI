@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { jobsApi } from '../api';
 import type { InspectResponse } from '../api';
+import type { ConnectionState } from './Navbar';
 import { triggerHaptic } from '../utils/haptics';
 
 const MAX_BYTES = 300 * 1024 * 1024;
@@ -31,14 +32,17 @@ function isSupported(name: string): boolean {
 
 interface UploadPageProps {
   onStart: (draft: InspectResponse, alreadyPreprocessed: boolean | null) => Promise<void>;
+  connectionState?: ConnectionState;
+  onRetryConnection?: () => void;
 }
 
-export const UploadPage = ({ onStart }: UploadPageProps) => {
+export const UploadPage = ({ onStart, connectionState = 'connected', onRetryConnection }: UploadPageProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [draft, setDraft] = useState<InspectResponse | null>(null);
   const [preprocessed, setPreprocessed] = useState<boolean>(false);
   const [inspecting, setInspecting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -68,8 +72,9 @@ export const UploadPage = ({ onStart }: UploadPageProps) => {
     triggerHaptic('select');
     setFile(candidate);
     setInspecting(true);
+    setUploadProgress(0);
     try {
-      const inspected = await jobsApi.inspect(candidate);
+      const inspected = await jobsApi.inspect(candidate, (pct) => setUploadProgress(pct));
       setDraft(inspected);
       setPreprocessed(inspected.detected_type === 'nifti' ? inspected.is_probably_preprocessed : false);
       triggerHaptic('success');
@@ -210,6 +215,21 @@ export const UploadPage = ({ onStart }: UploadPageProps) => {
         </div>
       </div>
 
+      {connectionState === 'disconnected' && (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+          <span>AI services are currently unavailable. Please try again later.</span>
+          {onRetryConnection && (
+            <button
+              type="button"
+              onClick={onRetryConnection}
+              className="rounded-lg bg-white border border-amber-300 px-3 py-1 font-semibold hover:bg-amber-100/60"
+            >
+              Retry Connection
+            </button>
+          )}
+        </div>
+      )}
+
       {error && (
         <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex items-start gap-3">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-700" />
@@ -246,8 +266,19 @@ export const UploadPage = ({ onStart }: UploadPageProps) => {
           </div>
 
           {inspecting && (
-            <div className="flex items-center gap-2 text-xs text-blue-700">
-              <Loader2 className="w-4 h-4 animate-spin" /> Reading the header and checking content…
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-blue-700">
+                <span className="flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" /> Uploading &amp; validating MRI…
+                </span>
+                <span className="font-semibold">{uploadProgress}%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div
+                  className="h-full rounded-full nv-gradient-bg transition-all duration-200"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
             </div>
           )}
 
@@ -317,7 +348,7 @@ export const UploadPage = ({ onStart }: UploadPageProps) => {
                 <button
                   type="button"
                   onClick={() => void start()}
-                  disabled={submitting}
+                  disabled={submitting || connectionState === 'disconnected'}
                   className="btn-primary inline-flex items-center gap-2 text-sm shadow-sm"
                 >
                   {submitting ? (

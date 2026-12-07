@@ -22,7 +22,10 @@ ASSETS_DIR = BACKEND_ROOT / "assets"
 MODEL_PATH = Path(
     os.environ.get(
         "ALZ_MODEL_PATH",
-        str(PROJECT_ROOT / "models" / "best_ensemble_model (1).keras"),
+        os.environ.get(
+            "MODEL_PATH",
+            str(PROJECT_ROOT / "models" / "best_ensemble_model (1).keras"),
+        ),
     )
 )
 TEMPLATE_PATH = ASSETS_DIR / "mni152_template.nii.gz"
@@ -165,10 +168,12 @@ SHAP_TIMEOUT_SECONDS = int(os.environ.get("ALZ_SHAP_TIMEOUT_SECONDS", "600"))
 # Network / UI
 # ---------------------------------------------------------------------------
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+def _parse_origins(raw: str) -> list[str]:
+    return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+
+
+_DEFAULT_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+ALLOWED_ORIGINS = _parse_origins(os.environ.get("FRONTEND_ORIGINS", _DEFAULT_ORIGINS))
 
 DISCLAIMER = (
     "Research and decision-support prototype only. This is not a diagnostic "

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import cast
 
@@ -25,6 +26,7 @@ router = APIRouter(tags=["meta"])
 ANTSPYNET_CACHE = Path.home() / ".keras" / "ANTsXNet"
 
 
+@lru_cache(maxsize=1)
 def _template_shape() -> list[int] | None:
     try:
         return [int(v) for v in cast(nib.Nifti1Image, nib.load(str(TEMPLATE_PATH))).shape]
@@ -51,6 +53,7 @@ async def health():
     template_shape = _template_shape()
     return {
         "status": "ok" if loaded and template_shape else "degraded",
+        "service": "NeuroVision AI",
         "model_loaded": loaded,
         "model_path": str(model_service.model_path),
         "model_input_shape": info.get("model_input_shape", [[None, 224, 224, 3]])[0],

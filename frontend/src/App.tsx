@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, ChevronRight, Monitor, X } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Monitor, RefreshCw, X } from 'lucide-react';
 import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
-import type { NavPage } from './components/Navbar';
+import type { ConnectionState, NavPage } from './components/Navbar';
 import { HomePage } from './components/HomePage';
 import { DashboardPage } from './components/DashboardPage';
 import { UploadPage } from './components/UploadPage';
@@ -80,6 +80,7 @@ export function App() {
   const [reportId, setReportId] = useState<string | null>(initial.reportId);
   const [job, setJob] = useState<JobStatus | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
+  const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
   const [history, setHistory] = useState<HistoryRecord[]>(() => loadHistory());
   const [error, setError] = useState<string | null>(null);
 
@@ -118,12 +119,27 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  useEffect(() => {
-    metaApi
+  const fetchHealth = useCallback(() => {
+    return metaApi
       .health()
-      .then(setHealth)
-      .catch(() => setHealth(null));
+      .then((data) => {
+        setHealth(data);
+        setConnectionState(data.status === 'ok' || data.model_loaded ? 'connected' : 'disconnected');
+      })
+      .catch(() => {
+        setHealth(null);
+        setConnectionState('disconnected');
+      });
   }, []);
+
+  const checkHealth = useCallback(() => {
+    setConnectionState('connecting');
+    void fetchHealth();
+  }, [fetchHealth]);
+
+  useEffect(() => {
+    void fetchHealth();
+  }, [fetchHealth]);
 
   useEffect(() => {
     if (!jobId || currentPage !== 'scan') return;
@@ -254,6 +270,8 @@ export function App() {
           onStartUpload={startJob}
           onNavigate={handleNavigate}
           health={health}
+          connectionState={connectionState}
+          onRetryConnection={checkHealth}
         />
       </MotionConfig>
     );
@@ -269,6 +287,8 @@ export function App() {
           currentPage={currentPage}
           onNavigate={handleNavigate}
           health={health}
+          connectionState={connectionState}
+          onRetryConnection={checkHealth}
           hasResult={Boolean(job?.prediction_ready)}
         />
 
@@ -303,6 +323,25 @@ export function App() {
                 Local inference · Auto-deleted after 1 hour
               </span>
             </nav>
+
+            {connectionState === 'disconnected' && (
+              <div
+                role="status"
+                className="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2.5">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0 text-amber-700" />
+                  <span>AI services are currently unavailable. Please try again later.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={checkHealth}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-amber-300 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100/70 active:scale-[0.97] transition"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Retry Connection
+                </button>
+              </div>
+            )}
 
             {error && (
               <div
@@ -340,7 +379,13 @@ export function App() {
 
             {currentPage === 'scan' && (
               <>
-                {scanView === 'select' && <UploadPage onStart={startJob} />}
+                {scanView === 'select' && (
+                  <UploadPage
+                    onStart={startJob}
+                    connectionState={connectionState}
+                    onRetryConnection={checkHealth}
+                  />
+                )}
                 {scanView === 'processing' && job && (
                   <ProcessingPage
                     job={job}

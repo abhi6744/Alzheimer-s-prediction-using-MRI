@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { jobsApi, metaApi } from '../api';
+import { jobsApi, metaApi, resolveApiUrl } from '../api';
 
 describe('API client', () => {
   afterEach(() => {
@@ -55,5 +55,8 @@ describe('API client', () => {
   it('builds canonical slice and preprocessed URLs', () => {
     expect(jobsApi.sliceUrl('abc')).toBe('/api/jobs/abc/slice.png');
     expect(jobsApi.preprocessedUrl('abc')).toBe('/api/jobs/abc/preprocessed.nii.gz');
+    expect(resolveApiUrl('/api/jobs/abc/xai/gradcampp/image?key=fused')).toBe(
+      '/api/jobs/abc/xai/gradcampp/image?key=fused'
+    );
   });
 });

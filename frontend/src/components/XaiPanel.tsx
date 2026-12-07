@@ -17,7 +17,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { jobsApi } from '../api';
+import { jobsApi, resolveApiUrl } from '../api';
 import type { Prediction, XaiMethod, XaiQuality, XaiStatus } from '../api';
 import MedicalDisclaimer from './MedicalDisclaimer';
 
@@ -234,7 +234,7 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
               const info = methodInfo[method];
               const keys = rec ? Object.keys(rec.images) : [];
               const preferredKey = keys.find((k) => k.includes('fused')) ?? keys[0] ?? '';
-              const url = rec?.images[preferredKey] || rec?.image_url;
+              const url = resolveApiUrl(rec?.images[preferredKey] || rec?.image_url);
               return (
                 <div
                   key={method}
@@ -452,7 +452,7 @@ const XaiResult = ({
   const isComparison = method === 'gradcampp';
   const defaultKey = keys.find((key) => key.includes('fused')) ?? keys[0] ?? '';
   const activeKey = selectedKey && record.images[selectedKey] ? selectedKey : defaultKey;
-  const displayed = record.images[activeKey] || (record.image_url ?? '');
+  const displayed = resolveApiUrl(record.images[activeKey] || (record.image_url ?? ''));
 
   if (record.status === 'error' || record.status === 'timeout') {
     return (

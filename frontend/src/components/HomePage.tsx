@@ -25,13 +25,15 @@ import { triggerHaptic } from '../utils/haptics';
 import { BrainLogoIcon } from './BrainIllustrations';
 import MedicalDisclaimer from './MedicalDisclaimer';
 import Navbar from './Navbar';
-import type { NavPage } from './Navbar';
+import type { ConnectionState, NavPage } from './Navbar';
 
 interface HomePageProps {
   onStart: () => void;
   onStartUpload?: (draft: InspectResponse, alreadyPreprocessed: boolean | null) => Promise<void>;
   onNavigate?: (page: NavPage) => void;
   health?: Health | null;
+  connectionState?: ConnectionState;
+  onRetryConnection?: () => void;
 }
 
 const MAX_BYTES = 300 * 1024 * 1024;
@@ -47,12 +49,20 @@ function isSupported(name: string): boolean {
   return lower.endsWith('.nii') || lower.endsWith('.nii.gz') || lower.endsWith('.png');
 }
 
-export const HomePage = ({ onStart, onStartUpload, onNavigate, health }: HomePageProps) => {
+export const HomePage = ({
+  onStart,
+  onStartUpload,
+  onNavigate,
+  health,
+  connectionState = 'connected',
+  onRetryConnection,
+}: HomePageProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [draft, setDraft] = useState<InspectResponse | null>(null);
   const [preprocessed, setPreprocessed] = useState(false);
   const [inspecting, setInspecting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -82,8 +92,9 @@ export const HomePage = ({ onStart, onStartUpload, onNavigate, health }: HomePag
     triggerHaptic('select');
     setFile(candidate);
     setInspecting(true);
+    setUploadProgress(0);
     try {
-      const inspected = await jobsApi.inspect(candidate);
+      const inspected = await jobsApi.inspect(candidate, (pct) => setUploadProgress(pct));
       setDraft(inspected);
       setPreprocessed(inspected.detected_type === 'nifti' ? inspected.is_probably_preprocessed : false);
       triggerHaptic('success');
@@ -120,6 +131,8 @@ export const HomePage = ({ onStart, onStartUpload, onNavigate, health }: HomePag
         currentPage="home"
         onNavigate={(page) => (onNavigate ? onNavigate(page) : onStart())}
         health={health}
+        connectionState={connectionState}
+        onRetryConnection={onRetryConnection}
       />
 
       {/* ─── HERO (Rich Light Neurology Theme: Blue + Indigo + Teal) ─── */}
@@ -319,8 +332,19 @@ export const HomePage = ({ onStart, onStartUpload, onNavigate, health }: HomePag
                       </div>
 
                       {inspecting && (
-                        <div className="flex items-center gap-2 text-xs text-blue-700">
-                          <Loader2 className="w-4 h-4 animate-spin" /> Inspecting MRI metadata…
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs text-blue-700">
+                            <span className="flex items-center gap-2">
+                              <Loader2 className="w-4 h-4 animate-spin" /> Uploading MRI…
+                            </span>
+                            <span className="font-semibold">{uploadProgress}%</span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                            <div
+                              className="h-full rounded-full nv-gradient-bg transition-all duration-200"
+                              style={{ width: `${uploadProgress}%` }}
+                            />
+                          </div>
                         </div>
                       )}
 
@@ -358,6 +382,24 @@ export const HomePage = ({ onStart, onStartUpload, onNavigate, health }: HomePag
                           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                           <span>2D axial slice ready for direct ensemble inference.</span>
                         </div>
+                      )}
+                    </div>
+                  )}
+
+                  {connectionState === 'disconnected' && (
+                    <div
+                      role="status"
+                      className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center justify-between gap-2"
+                    >
+                      <span>AI services are currently unavailable. Please try again later.</span>
+                      {onRetryConnection && (
+                        <button
+                          type="button"
+                          onClick={onRetryConnection}
+                          className="rounded-md bg-white border border-amber-300 px-2.5 py-1 font-semibold hover:bg-amber-100/70 flex-shrink-0"
+                        >
+                          Retry Connection
+                        </button>
                       )}
                     </div>
                   )}

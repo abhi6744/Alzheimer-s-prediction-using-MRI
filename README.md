@@ -141,3 +141,78 @@ docs/                              model inspection, phase notes, architecture, 
 - Dataset or acquisition artefacts may inflate performance.
 - First model load can take minutes on a memory-constrained 8 GB machine; subsequent
   inferences are much faster. See `docs/verification.md` for measured values.
+
+
+---
+
+# NeuroVision AI — Split Deployment Guide
+
+This guide describes how to deploy the **React/Vite frontend** on **Vercel** and the **FastAPI + TensorFlow/ANTsPyNet backend** on a separate server with sufficient CPU and RAM. MRI uploads go **directly** from the browser to the backend over HTTPS (never proxied through Vercel serverless functions).
+
+### A. GitHub Preparation
+
+1. Verify `.gitignore` excludes `.env`, `.env.*` (except `.env.example`), `models/`, `*.keras`, `temp/`, `venv/`, and `node_modules/`.
+2. Confirm no secrets, credentials, or private MRI files are staged (`git status`).
+3. Commit and push the repository to GitHub.
+
+### B. Frontend Deployment on Vercel
+
+1. In Vercel, click **Add New → Project** and import your GitHub repository.
+2. Set **Root Directory** to `frontend`.
+3. Set **Framework Preset** to **Vite**:
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+4. Add the environment variable:
+   - `VITE_API_BASE` = `https://YOUR-BACKEND-DOMAIN` (no trailing slash; you can set a placeholder initially and update it after deploying the backend).
+5. Deploy and record the generated Vercel origin (for example, `https://your-project.vercel.app`).
+6. `frontend/vercel.json` is already configured with the SPA rewrite (`/(.*) -> /index.html`) so refreshing `/dashboard`, `/history`, `/reports`, `/scan`, `/model-card`, `/settings`, and `/about` works without 404 errors.
+
+### C. Backend Deployment (Separate Server)
+
+> **RAM & CPU Note:** TensorFlow 2.20 + the 4-backbone Keras ensemble (~50.6M parameters) + ANTsPyNet T1 brain extraction + SyN MNI152 registration are memory- and CPU-intensive. Do **not** deploy the backend to low-RAM serverless or 512 MB free tiers. Measure peak RSS on your target machine using `backend/scripts/verify_e2e.py` (an 8 GB+ RAM instance is recommended for full 3D NIfTI SyN registration).
+
+1. Provision a Linux/Windows VM or container with Python 3.11 and sufficient RAM/disk.
+2. Install Python dependencies:
+   ```bash
+   cd backend
+   python -m venv ../venv
+   source ../venv/bin/activate   # Windows: ..\venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+3. Place the trained model at `models/best_ensemble_model (1).keras` (or set `ALZ_MODEL_PATH` to its location). Ensure `backend/assets/mni152_template.nii.gz` and `backend/assets/model_metrics.json` are present.
+4. Configure environment variables (see `backend/.env.example`):
+   ```bash
+   export FRONTEND_ORIGINS="https://your-project.vercel.app"
+   export ALZ_MODEL_PATH="/path/to/best_ensemble_model (1).keras"
+   export ALZ_STORAGE_DIR="/tmp/alzheimers-mri-app"
+   export ALZ_JOB_TTL_SECONDS=3600
+   export ALZ_SHAP_TIMEOUT_SECONDS=600
+   ```
+5. Start the production ASGI server behind an **HTTPS** reverse proxy (Nginx, Caddy, Cloudflare, or cloud load balancer):
+   ```bash
+   cd backend
+   uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+   ```
+   *(Use `--workers 1` so the ~50.6M-parameter TensorFlow model and in-memory job manager are loaded once at startup rather than duplicated per worker.)*
+
+### D. Connect Both Services
+
+1. On the backend, set `FRONTEND_ORIGINS` to your exact Vercel HTTPS origin (e.g. `https://your-project.vercel.app`) and restart `uvicorn`.
+2. In Vercel **Project Settings → Environment Variables**, set `VITE_API_BASE` to your backend's HTTPS URL (e.g. `https://api.yourdomain.com`, no trailing slash).
+3. Trigger a **Redeploy** in Vercel so Vite bakes `VITE_API_BASE` into the static bundle.
+4. Verify the backend health endpoint directly:
+   ```bash
+   curl https://api.yourdomain.com/api/health
+   ```
+   Confirm `"status": "ok"`, `"service": "NeuroVision AI"`, and `"model_loaded": true`.
+
+### E. End-to-End Verification Checklist
+
+- [ ] Frontend loads on Vercel and navbar shows **AI Backend Connected**
+- [ ] Refreshing `/dashboard`, `/history`, `/reports`, `/model-card`, and `/about` returns HTTP 200 (no 404)
+- [ ] Uploading a `.png` slice or `.nii` / `.nii.gz` volume shows upload progress and reaches `/api/inspect` directly on the backend
+- [ ] 3D NIfTI preprocessing completes and orthogonal preview + `.nii.gz` download work
+- [ ] AD/CN prediction renders with probabilities and confidence
+- [ ] Grad-CAM++, LIME, Occlusion, and (optional) SHAP heatmaps load from the backend URL
+- [ ] Printable report and PNG slice download work
+- [ ] Disconnecting the backend displays *"AI services are currently unavailable. Please try again later."* with a working **Retry Connection** button without blocking the UI

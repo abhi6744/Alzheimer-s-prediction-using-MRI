@@ -14,10 +14,14 @@ export type NavPage =
   | 'settings'
   | 'about';
 
+export type ConnectionState = 'connecting' | 'connected' | 'disconnected';
+
 interface NavbarProps {
   currentPage: NavPage;
   onNavigate: (page: NavPage) => void;
   health?: Health | null;
+  connectionState?: ConnectionState;
+  onRetryConnection?: () => void;
   hasResult?: boolean;
 }
 
@@ -30,7 +34,14 @@ const navLinks: { id: NavPage; label: string }[] = [
   { id: 'about', label: 'About' },
 ];
 
-export default function Navbar({ currentPage, onNavigate, health, hasResult }: NavbarProps) {
+export default function Navbar({
+  currentPage,
+  onNavigate,
+  health,
+  connectionState = health?.status === 'ok' ? 'connected' : health === null ? 'disconnected' : 'connecting',
+  onRetryConnection,
+  hasResult,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -98,22 +109,33 @@ export default function Navbar({ currentPage, onNavigate, health, hasResult }: N
 
           {/* Right Actions */}
           <div className="hidden md:flex items-center gap-2.5">
-            {health !== undefined && (
+            {connectionState === 'connected' && (
               <button
                 type="button"
                 onClick={() => handleLink('settings')}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:bg-blue-50/60 transition"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100/70 transition"
                 title="Runtime status and settings"
               >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    health?.status === 'ok' ? 'bg-teal-500' : 'bg-amber-400'
-                  }`}
-                />
-                <span>
-                  {health?.status === 'ok' ? 'Model Ready' : health ? 'API Degraded' : 'Connecting…'}
-                </span>
-                <Settings className="w-3.5 h-3.5 text-slate-400" />
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span>AI Backend Connected</span>
+                <Settings className="w-3.5 h-3.5 text-emerald-600" />
+              </button>
+            )}
+            {connectionState === 'connecting' && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs font-medium text-blue-800">
+                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                <span>Connecting to AI Services...</span>
+              </span>
+            )}
+            {connectionState === 'disconnected' && (
+              <button
+                type="button"
+                onClick={() => (onRetryConnection ? onRetryConnection() : handleLink('settings'))}
+                className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100 transition"
+                title="Click to retry backend connection"
+              >
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span>Backend Offline · Retry</span>
               </button>
             )}
 
