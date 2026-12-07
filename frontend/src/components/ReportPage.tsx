@@ -25,14 +25,14 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
   if (!record) {
     return (
       <div className="nv-card p-10 text-center max-w-xl mx-auto space-y-3">
-        <h1 className="text-xl font-bold text-[#202D4D]">Analysis Report</h1>
-        <p className="text-sm text-[#5A6582]">
+        <h1 className="text-xl font-bold text-[#0F172A]">Analysis Report</h1>
+        <p className="text-sm text-[#475569]">
           Select a completed analysis from History or run a new MRI scan to generate a report.
         </p>
         <div className="flex justify-center gap-3 pt-2">
           <button
             onClick={onBackToHistory}
-            className="rounded-xl border border-[#E5E9F5] bg-white px-4 py-2 text-xs font-semibold text-[#202D4D] hover:bg-[#F5F7FF]"
+            className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
           >
             Go to History
           </button>
@@ -57,12 +57,12 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
         <div>
           <button
             onClick={onBackToHistory}
-            className="no-print inline-flex items-center gap-1.5 text-xs font-semibold text-[#7955E8] hover:underline mb-2"
+            className="no-print inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to History
           </button>
-          <h1 className="text-2xl font-bold tracking-tight text-[#202D4D]">Analysis Report</h1>
-          <p className="mt-1 text-sm text-[#5A6582]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Analysis Report</h1>
+          <p className="mt-1 text-sm text-[#475569]">
             Detailed summary of the local MRI screening and available XAI visualizations
           </p>
         </div>
@@ -78,9 +78,9 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
             <a
               href={jobsApi.sliceUrl(record.job_id)}
               download={`${record.filename}_slice_224.png`}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E5E9F5] bg-white px-4 py-2 text-xs font-semibold text-[#202D4D] hover:bg-[#F5F7FF]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
-              <Download className="w-4 h-4 text-[#7955E8]" /> Download Slice
+              <Download className="w-4 h-4 text-[#1D4ED8]" /> Download Slice
             </a>
           )}
         </div>
@@ -89,22 +89,22 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
       {/* Report Summary + Visual Explanations matching ui.png */}
       <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-5">
         <div className="nv-card p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#202D4D]">Report Summary</h2>
-          <dl className="divide-y divide-[#E5E9F5] text-xs">
+          <h2 className="text-base font-bold text-[#0F172A]">Report Summary</h2>
+          <dl className="divide-y divide-[#E2E8F0] text-xs">
             <div className="py-2.5 flex justify-between gap-3">
-              <dt className="text-[#5A6582]">Filename</dt>
-              <dd className="font-semibold text-[#202D4D] truncate max-w-[200px]">
+              <dt className="text-[#475569]">Filename</dt>
+              <dd className="font-semibold text-[#0F172A] truncate max-w-[200px]">
                 {record.filename}
               </dd>
             </div>
             <div className="py-2.5 flex justify-between gap-3">
-              <dt className="text-[#5A6582]">Input Type</dt>
-              <dd className="font-semibold text-[#202D4D]">
+              <dt className="text-[#475569]">Input Type</dt>
+              <dd className="font-semibold text-[#0F172A]">
                 {record.detected_type === 'nifti' ? '3D (NIfTI)' : '2D (PNG)'}
               </dd>
             </div>
             <div className="py-2.5 flex justify-between gap-3">
-              <dt className="text-[#5A6582]">Prediction</dt>
+              <dt className="text-[#475569]">Prediction</dt>
               <dd
                 className={`font-semibold px-2.5 py-0.5 rounded-full ${
                   record.label === 'AD'
@@ -116,20 +116,20 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
               </dd>
             </div>
             <div className="py-2.5 flex justify-between gap-3">
-              <dt className="text-[#5A6582]">Confidence</dt>
-              <dd className="font-semibold text-[#202D4D]">
+              <dt className="text-[#475569]">Confidence</dt>
+              <dd className="font-semibold text-[#0F172A]">
                 {(record.confidence * 100).toFixed(1)}%
               </dd>
             </div>
             <div className="py-2.5 flex justify-between gap-3">
-              <dt className="text-[#5A6582]">P(AD) / P(CN)</dt>
-              <dd className="font-semibold text-[#202D4D]">
+              <dt className="text-[#475569]">P(AD) / P(CN)</dt>
+              <dd className="font-semibold text-[#0F172A]">
                 {(record.p_ad * 100).toFixed(1)}% / {(record.p_cn * 100).toFixed(1)}%
               </dd>
             </div>
             <div className="py-2.5 flex justify-between gap-3">
-              <dt className="text-[#5A6582]">Date &amp; Time</dt>
-              <dd className="font-semibold text-[#202D4D]">
+              <dt className="text-[#475569]">Date &amp; Time</dt>
+              <dd className="font-semibold text-[#0F172A]">
                 {new Date(record.created_at).toLocaleString()}
               </dd>
             </div>
@@ -137,10 +137,10 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
         </div>
 
         <div className="nv-card p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#202D4D]">Visual Explanations</h2>
+          <h2 className="text-base font-bold text-[#0F172A]">Visual Explanations</h2>
           {liveJob?.slice_ready ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <figure className="rounded-xl border border-[#E5E9F5] bg-[#0F172A] overflow-hidden">
+              <figure className="rounded-xl border border-[#E2E8F0] bg-[#0F172A] overflow-hidden">
                 <img
                   src={jobsApi.sliceUrl(record.job_id)}
                   alt="Original 224x224 axial slice"
@@ -148,7 +148,7 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
                   height={224}
                   className="w-full aspect-square object-contain"
                 />
-                <figcaption className="py-1.5 text-[11px] text-white text-center bg-[#202D4D]">
+                <figcaption className="py-1.5 text-[11px] text-white text-center bg-[#0F172A]">
                   Original
                 </figcaption>
               </figure>
@@ -161,7 +161,7 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
                 return (
                   <figure
                     key={m}
-                    className="rounded-xl border border-[#E5E9F5] bg-[#0F172A] overflow-hidden"
+                    className="rounded-xl border border-[#E2E8F0] bg-[#0F172A] overflow-hidden"
                   >
                     <img
                       src={imgUrl}
@@ -170,7 +170,7 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
                       height={224}
                       className="w-full aspect-square object-contain"
                     />
-                    <figcaption className="py-1.5 text-[11px] text-white text-center bg-[#202D4D] uppercase">
+                    <figcaption className="py-1.5 text-[11px] text-white text-center bg-[#0F172A] uppercase">
                       {m}
                     </figcaption>
                   </figure>
@@ -178,7 +178,7 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
               })}
             </div>
           ) : (
-            <p className="text-xs text-[#5A6582] bg-[#F5F7FF] border border-[#E5E9F5] rounded-xl p-4">
+            <p className="text-xs text-[#475569] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
               Live slice &amp; XAI images are no longer cached on disk for this job (jobs expire
               automatically after 1 hour or when deleted). Run the scan again to regenerate maps.
             </p>
@@ -187,13 +187,13 @@ export const ReportPage = ({ record, onBackToHistory, onNewAnalysis }: ReportPag
       </div>
 
       {/* Conclusion card matching ui.png */}
-      <div className="nv-card p-6 bg-[#EAF2FF]/50 flex items-start gap-3">
-        <Info className="w-5 h-5 text-[#5278EA] flex-shrink-0 mt-0.5" />
-        <div className="text-xs leading-5 text-[#202D4D]">
+      <div className="nv-card p-6 bg-[#F0FDFA]/50 flex items-start gap-3">
+        <Info className="w-5 h-5 text-[#0D9488] flex-shrink-0 mt-0.5" />
+        <div className="text-xs leading-5 text-[#0F172A]">
           <p className="font-bold">Conclusion</p>
-          <p className="mt-1 text-[#5A6582]">
-            The model scored this single axial mid-slice as <strong className="text-[#202D4D]">{labelText}</strong>{' '}
-            with confidence <strong className="text-[#202D4D]">{(record.confidence * 100).toFixed(1)}%</strong>.
+          <p className="mt-1 text-[#475569]">
+            The model scored this single axial mid-slice as <strong className="text-[#0F172A]">{labelText}</strong>{' '}
+            with confidence <strong className="text-[#0F172A]">{(record.confidence * 100).toFixed(1)}%</strong>.
             {record.low_confidence
               ? ' Note: the score lies in the 0.40–0.60 low-confidence band.'
               : ''}{' '}

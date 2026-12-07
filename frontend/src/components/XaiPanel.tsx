@@ -118,17 +118,17 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
       <div className="nv-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-[#202D4D] flex items-center gap-2">
-              <ImageIcon className="w-5 h-5 text-[#7955E8]" /> Explainable AI (XAI)
+            <h2 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
+              <ImageIcon className="w-5 h-5 text-[#1D4ED8]" /> Explainable AI (XAI)
             </h2>
-            <p className="mt-1 text-xs leading-5 text-[#5A6582] max-w-2xl">
+            <p className="mt-1 text-xs leading-5 text-[#475569] max-w-2xl">
               Every map explains the predicted class ({targetName}) by differentiating{' '}
-              <span className="font-semibold text-[#202D4D]">{explained}</span> on the exact
+              <span className="font-semibold text-[#0F172A]">{explained}</span> on the exact
               224×224×3 RGB slice in 0..255.
             </p>
           </div>
           <div
-            className="inline-flex rounded-xl border border-[#E5E9F5] bg-[#F5F7FF] p-1"
+            className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1"
             role="group"
             aria-label="XAI quality preset"
           >
@@ -138,8 +138,8 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
                 onClick={() => setQuality(option)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
                   quality === option
-                    ? 'bg-white text-[#7955E8] shadow-xs'
-                    : 'text-[#5A6582] hover:text-[#202D4D]'
+                    ? 'bg-white text-[#1D4ED8] shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 {option}
@@ -147,7 +147,7 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
             ))}
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-[#5A6582]">
+        <p className="mt-3 text-[11px] text-[#475569]">
           Quick uses fewer LIME samples and a wider occlusion step. Standard matches the notebook
           settings (500 LIME samples, step 8).
         </p>
@@ -172,7 +172,7 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold border transition ${
                 isActive
                   ? 'nv-gradient-bg text-white border-transparent shadow-[0_6px_16px_-4px_rgba(121,85,232,0.4)]'
-                  : 'bg-white text-[#202D4D] border-[#E5E9F5] hover:bg-[#F0EDFF]/50'
+                  : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:bg-[#EFF6FF]/50'
               }`}
             >
               {info.icon}
@@ -198,7 +198,7 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold border transition ${
             activeTab === 'comparison'
               ? 'nv-gradient-bg text-white border-transparent shadow-[0_6px_16px_-4px_rgba(121,85,232,0.4)]'
-              : 'bg-white text-[#202D4D] border-[#E5E9F5] hover:bg-[#F0EDFF]/50'
+              : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:bg-[#EFF6FF]/50'
           }`}
         >
           <LayoutGrid className="w-4 h-4" />
@@ -210,13 +210,13 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
       {activeTab === 'comparison' ? (
         <div role="tabpanel" className="nv-card p-6 space-y-4">
           <div>
-            <h3 className="text-base font-bold text-[#202D4D]">MRI Visualization &amp; Comparison</h3>
-            <p className="text-xs text-[#5A6582]">
+            <h3 className="text-base font-bold text-[#0F172A]">MRI Visualization &amp; Comparison</h3>
+            <p className="text-xs text-[#475569]">
               Compare the original 224×224 slice side-by-side with every generated XAI map.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <figure className="rounded-xl border border-[#E5E9F5] bg-[#0F172A] overflow-hidden">
+            <figure className="rounded-xl border border-[#E2E8F0] bg-[#0F172A] overflow-hidden">
               <img
                 src={jobsApi.sliceUrl(jobId)}
                 alt="Original 224x224 axial mid-slice"
@@ -224,7 +224,7 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
                 height={224}
                 className="w-full aspect-square object-contain"
               />
-              <figcaption className="px-2 py-2 text-[11px] font-semibold text-white text-center bg-[#202D4D]">
+              <figcaption className="px-2 py-2 text-[11px] font-semibold text-white text-center bg-[#0F172A]">
                 Original Slice
               </figcaption>
             </figure>
@@ -238,7 +238,7 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
               return (
                 <div
                   key={method}
-                  className="rounded-xl border border-[#E5E9F5] bg-white overflow-hidden flex flex-col"
+                  className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col"
                 >
                   {rec?.status === 'complete' && url ? (
                     <img
@@ -249,8 +249,8 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
                       className="w-full aspect-square object-contain bg-[#0F172A]"
                     />
                   ) : (
-                    <div className="w-full aspect-square bg-[#F5F7FF] flex flex-col items-center justify-center p-4 text-center gap-2">
-                      <span className="text-xs font-semibold text-[#5A6582]">
+                    <div className="w-full aspect-square bg-[#F8FAFC] flex flex-col items-center justify-center p-4 text-center gap-2">
+                      <span className="text-xs font-semibold text-[#475569]">
                         {rec?.status === 'running' || rec?.status === 'queued'
                           ? `Running (${rec.progress}%)`
                           : 'Not run yet'}
@@ -264,7 +264,7 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
                       </button>
                     </div>
                   )}
-                  <div className="px-2 py-2 text-[11px] font-semibold text-[#202D4D] text-center border-t border-[#E5E9F5]">
+                  <div className="px-2 py-2 text-[11px] font-semibold text-[#0F172A] text-center border-t border-[#E2E8F0]">
                     {info.name}
                   </div>
                 </div>
@@ -278,15 +278,15 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
           <div role="tabpanel" className="nv-card p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-[#F0EDFF] text-[#7955E8] flex items-center justify-center">
+                <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
                   {activeInfo.icon}
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-[#202D4D]">
+                  <h3 className="text-base font-bold text-[#0F172A]">
                     {activeInfo.name}
                     {activeInfo.experimental ? ' (experimental)' : ''}
                   </h3>
-                  <p className="text-xs text-[#5A6582]">{activeInfo.blurb}</p>
+                  <p className="text-xs text-[#475569]">{activeInfo.blurb}</p>
                 </div>
               </div>
 
@@ -354,8 +354,8 @@ export const XaiPanel = ({ jobId, prediction, xai, onStart }: XaiPanelProps) => 
                 onMouseUp={() => setDragging(null)}
               />
             ) : (
-              <div className="rounded-2xl border border-dashed border-[#E5E9F5] bg-[#F5F7FF] p-8 text-center text-xs text-[#5A6582]">
-                Click <strong className="text-[#202D4D]">Run {activeInfo.name}</strong> to compute
+              <div className="rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center text-xs text-[#475569]">
+                Click <strong className="text-[#0F172A]">Run {activeInfo.name}</strong> to compute
                 this explanation on the local 224×224 slice. Results load independently without
                 blocking the prediction.
               </div>
@@ -392,7 +392,7 @@ const StatusChip = ({ record }: { record: XaiStatus }) => {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#7955E8] bg-[#F0EDFF] border border-[#E5E9F5] rounded-lg px-2.5 py-1">
+    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#E2E8F0] rounded-lg px-2.5 py-1">
       <Loader2 className="w-3 h-3 animate-spin" /> {record.progress}%
     </span>
   );
@@ -466,10 +466,10 @@ const XaiResult = ({
   if (record.status !== 'complete' || !displayed) {
     return (
       <div className="space-y-3">
-        <div className="flex items-center gap-2 text-xs text-[#5A6582]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#7955E8]" /> {record.message} ({record.progress}%)
+        <div className="flex items-center gap-2 text-xs text-[#475569]">
+          <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8]" /> {record.message} ({record.progress}%)
         </div>
-        <div className="h-2.5 rounded-full bg-[#F0EDFF] overflow-hidden">
+        <div className="h-2.5 rounded-full bg-[#EFF6FF] overflow-hidden">
           <div
             className="h-full rounded-full nv-gradient-bg transition-all duration-300"
             style={{ width: `${record.progress}%` }}
@@ -490,7 +490,7 @@ const XaiResult = ({
               className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition ${
                 key === activeKey
                   ? 'nv-gradient-bg text-white border-transparent'
-                  : 'bg-white text-[#202D4D] border-[#E5E9F5] hover:bg-[#F5F7FF]'
+                  : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:bg-[#F8FAFC]'
               }`}
             >
               {prettyKey(key)}
@@ -503,7 +503,7 @@ const XaiResult = ({
         <div className="space-y-3">
           <div className={`grid gap-3 ${sideBySide ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {sideBySide && (
-              <figure className="rounded-2xl overflow-hidden border border-[#E5E9F5] bg-[#0F172A]">
+              <figure className="rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#0F172A]">
                 <img
                   src={jobsApi.sliceUrl(jobId)}
                   alt="Original 224x224 axial mid-slice"
@@ -511,7 +511,7 @@ const XaiResult = ({
                   height={224}
                   className="w-full aspect-square object-contain"
                 />
-                <figcaption className="px-2 py-1.5 text-[11px] text-white text-center bg-[#202D4D]">
+                <figcaption className="px-2 py-1.5 text-[11px] text-white text-center bg-[#0F172A]">
                   Original slice
                 </figcaption>
               </figure>
@@ -521,7 +521,7 @@ const XaiResult = ({
               onMouseMove={onMouseMove}
               onMouseUp={onMouseUp}
               onMouseLeave={onMouseUp}
-              className={`relative rounded-2xl overflow-hidden border border-[#E5E9F5] bg-[#0F172A] ${
+              className={`relative rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#0F172A] ${
                 zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''
               }`}
             >
@@ -551,7 +551,7 @@ const XaiResult = ({
                 )}
               </div>
               {sideBySide && (
-                <figcaption className="relative z-10 px-2 py-1.5 text-[11px] text-white text-center bg-[#202D4D]/90">
+                <figcaption className="relative z-10 px-2 py-1.5 text-[11px] text-white text-center bg-[#0F172A]/90">
                   {info.name} overlay
                 </figcaption>
               )}
@@ -559,30 +559,30 @@ const XaiResult = ({
           </div>
 
           {/* Zoom, Pan Reset, Download toolbar matching ui.png */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E9F5] bg-[#F5F7FF] p-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
             <div className="flex items-center gap-1.5">
               <button
                 onClick={onZoomOut}
                 disabled={zoom <= 1}
                 aria-label="Zoom out"
-                className="p-1.5 rounded-lg bg-white border border-[#E5E9F5] text-[#202D4D] hover:bg-[#F0EDFF] disabled:opacity-40"
+                className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] hover:bg-[#EFF6FF] disabled:opacity-40"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
-              <span className="text-[11px] font-semibold text-[#202D4D] px-1.5">
+              <span className="text-[11px] font-semibold text-[#0F172A] px-1.5">
                 {Math.round(zoom * 100)}%
               </span>
               <button
                 onClick={onZoomIn}
                 disabled={zoom >= 3}
                 aria-label="Zoom in"
-                className="p-1.5 rounded-lg bg-white border border-[#E5E9F5] text-[#202D4D] hover:bg-[#F0EDFF] disabled:opacity-40"
+                className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] hover:bg-[#EFF6FF] disabled:opacity-40"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={onResetView}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F5] text-[11px] font-semibold text-[#202D4D] hover:bg-[#F0EDFF]"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#0F172A] hover:bg-[#EFF6FF]"
               >
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
@@ -590,20 +590,20 @@ const XaiResult = ({
             <a
               href={displayed}
               download={`${method}_${activeKey || 'map'}.png`.replace(/:/g, '_')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-[#E5E9F5] px-3 py-1.5 text-[11px] font-semibold text-[#202D4D] hover:bg-[#F0EDFF]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-[#E2E8F0] px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:bg-[#EFF6FF]"
             >
-              <Download className="w-3.5 h-3.5 text-[#7955E8]" /> Download PNG
+              <Download className="w-3.5 h-3.5 text-[#1D4ED8]" /> Download PNG
             </a>
           </div>
         </div>
 
         {/* Right Controls & Metadata matching ui.png */}
-        <div className="space-y-4 text-xs text-[#5A6582]">
-          <div className="rounded-xl border border-[#E5E9F5] bg-[#F5F7FF] p-4 space-y-3">
+        <div className="space-y-4 text-xs text-[#475569]">
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
             <label className="block space-y-1.5">
-              <div className="flex items-center justify-between font-semibold text-[#202D4D]">
+              <div className="flex items-center justify-between font-semibold text-[#0F172A]">
                 <span>Overlay opacity</span>
-                <span className="text-[#7955E8]">{opacity}%</span>
+                <span className="text-[#1D4ED8]">{opacity}%</span>
               </div>
               <input
                 type="range"
@@ -612,7 +612,7 @@ const XaiResult = ({
                 value={opacity}
                 onChange={(e) => onOpacityChange(Number(e.target.value))}
                 aria-label="Overlay opacity"
-                className="w-full accent-[#7955E8]"
+                className="w-full accent-[#1D4ED8]"
               />
             </label>
 
@@ -621,8 +621,8 @@ const XaiResult = ({
                 onClick={onToggleOverlay}
                 className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition ${
                   showOverlay
-                    ? 'bg-[#F0EDFF] text-[#7955E8] border-[#7955E8]/30'
-                    : 'bg-white text-[#5A6582] border-[#E5E9F5]'
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#1D4ED8]/30'
+                    : 'bg-white text-[#475569] border-[#E2E8F0]'
                 }`}
               >
                 {showOverlay ? 'Heatmap: On' : 'Heatmap: Off'}
@@ -631,8 +631,8 @@ const XaiResult = ({
                 onClick={onToggleSideBySide}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition ${
                   sideBySide
-                    ? 'bg-[#F0EDFF] text-[#7955E8] border-[#7955E8]/30'
-                    : 'bg-white text-[#202D4D] border-[#E5E9F5] hover:bg-white'
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#1D4ED8]/30'
+                    : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:bg-white'
                 }`}
               >
                 <Columns2 className="w-3.5 h-3.5" /> {sideBySide ? 'Single overlay' : 'Side-by-side'}
@@ -640,9 +640,9 @@ const XaiResult = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E5E9F5] bg-[#F0EDFF]/50 p-4 text-[#202D4D]">
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#EFF6FF]/50 p-4 text-[#0F172A]">
             <p className="font-bold">How to read this</p>
-            <p className="mt-1 leading-5 text-[#5A6582]">{info.howToRead}</p>
+            <p className="mt-1 leading-5 text-[#475569]">{info.howToRead}</p>
           </div>
 
           {isComparison && (
@@ -652,15 +652,15 @@ const XaiResult = ({
             </p>
           )}
 
-          <div className="flex items-center gap-3 text-[11px] text-[#5A6582]">
+          <div className="flex items-center gap-3 text-[11px] text-[#475569]">
             {record.duration_seconds !== null && (
               <span className="inline-flex items-center gap-1">
-                <Timer className="w-3.5 h-3.5 text-[#7955E8]" /> {record.duration_seconds.toFixed(1)}s
+                <Timer className="w-3.5 h-3.5 text-[#1D4ED8]" /> {record.duration_seconds.toFixed(1)}s
               </span>
             )}
             {record.supported_class && (
               <span>
-                Supports class: <strong className="text-[#202D4D]">{record.supported_class}</strong>
+                Supports class: <strong className="text-[#0F172A]">{record.supported_class}</strong>
               </span>
             )}
           </div>
@@ -690,14 +690,14 @@ const MetadataList = ({ metadata }: { metadata: Record<string, unknown> }) => {
   return (
     <div className="space-y-1.5">
       {explained && (
-        <p className="inline-flex items-center gap-1.5 text-[11px] text-[#202D4D]">
-          <Clock3 className="w-3.5 h-3.5 text-[#7955E8]" /> explained output:{' '}
+        <p className="inline-flex items-center gap-1.5 text-[11px] text-[#0F172A]">
+          <Clock3 className="w-3.5 h-3.5 text-[#1D4ED8]" /> explained output:{' '}
           <span className="font-semibold">{explained}</span>
         </p>
       )}
-      {fusion && <p className="text-[11px] text-[#5A6582]">fusion: {fusion}</p>}
-      {scope && <p className="text-[11px] text-[#5A6582]">gradients: {scope}</p>}
-      {metric && <p className="text-[11px] text-[#5A6582]">metric: {metric}</p>}
+      {fusion && <p className="text-[11px] text-[#475569]">fusion: {fusion}</p>}
+      {scope && <p className="text-[11px] text-[#475569]">gradients: {scope}</p>}
+      {metric && <p className="text-[11px] text-[#475569]">metric: {metric}</p>}
       {selectionNote && (
         <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
           {selectionNote}
@@ -705,13 +705,13 @@ const MetadataList = ({ metadata }: { metadata: Record<string, unknown> }) => {
       )}
       {backbones && (
         <div className="pt-1">
-          <p className="text-[10px] uppercase tracking-wide text-[#5A6582] font-semibold">
+          <p className="text-[10px] uppercase tracking-wide text-[#475569] font-semibold">
             Backbone maps
           </p>
           <div className="mt-1 space-y-0.5">
             {Object.entries(backbones).map(([name, value]) => (
-              <p key={name} className="text-[11px] text-[#5A6582]">
-                <span className="font-semibold text-[#202D4D]">{name}</span> · {value.method} ·{' '}
+              <p key={name} className="text-[11px] text-[#475569]">
+                <span className="font-semibold text-[#0F172A]">{name}</span> · {value.method} ·{' '}
                 {value.feature_shape?.join('×')}
               </p>
             ))}

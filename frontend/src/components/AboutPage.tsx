@@ -53,9 +53,9 @@ const sections = [
 ];
 
 export const AboutPage = () => (
-  <div className="space-y-6 max-w-4xl">
+  <div className="space-y-6 max-w-4xl mx-auto">
     <div>
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Methods and limits</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Methods &amp; Limits</h1>
       <p className="mt-1 text-sm text-slate-600">
         A short, inspectable description of what the app does and what it does not do.
       </p>
@@ -65,9 +65,9 @@ export const AboutPage = () => (
 
     <div className="space-y-3">
       {sections.map((section) => (
-        <section key={section.title} className="rounded-xl border border-[#e2eaf4] bg-white p-5">
-          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+        <section key={section.title} className="card p-5">
+          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 flex items-center justify-center">
               {section.icon}
             </span>
             {section.title}
@@ -75,7 +75,7 @@ export const AboutPage = () => (
           <ul className="mt-3 space-y-2 text-xs leading-5 text-slate-600">
             {section.body.map((line) => (
               <li key={line} className="flex gap-2">
-                <span className="text-blue-400">•</span>
+                <span className="text-blue-500">•</span>
                 <span>{line}</span>
               </li>
             ))}
@@ -84,7 +84,7 @@ export const AboutPage = () => (
       ))}
     </div>
 
-    <section className="rounded-xl border border-[#e2eaf4] bg-white p-5">
+    <section className="card p-5">
       <h2 className="text-sm font-bold text-slate-900">Reproducibility notes</h2>
       <ul className="mt-3 space-y-2 text-xs leading-5 text-slate-600">
         <li>• The trained artifact is loaded as-is with compile=False; nothing is retrained.</li>

@@ -41,8 +41,8 @@ export const DashboardPage = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#202D4D]">Dashboard</h1>
-          <p className="mt-1 text-sm text-[#5A6582]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Dashboard</h1>
+          <p className="mt-1 text-sm text-[#475569]">
             Overview of your local MRI analyses and model validation metrics
           </p>
         </div>
@@ -60,8 +60,8 @@ export const DashboardPage = ({
           label="Total Analyses"
           value={String(total)}
           sub="In local session"
-          tone="bg-[#F0EDFF]/60 border-[#E5E9F5]"
-          icon={<Activity className="w-4 h-4 text-[#7955E8]" />}
+          tone="bg-[#EFF6FF]/60 border-[#E2E8F0]"
+          icon={<Activity className="w-4 h-4 text-[#1D4ED8]" />}
         />
         <KpiCard
           label="AD Predictions"
@@ -81,23 +81,23 @@ export const DashboardPage = ({
           label="Validation Accuracy"
           value={valAccStr}
           sub="584-slice val split"
-          tone="bg-[#EAF2FF]/80 border-[#E5E9F5]"
-          icon={<BrainCircuit className="w-4 h-4 text-[#5278EA]" />}
+          tone="bg-[#F0FDFA]/80 border-[#E2E8F0]"
+          icon={<BrainCircuit className="w-4 h-4 text-[#0D9488]" />}
         />
       </div>
 
       {/* Distribution Donut + Recent Analyses */}
       <div className="grid lg:grid-cols-2 gap-5">
         <div className="nv-card p-6">
-          <h2 className="text-base font-bold text-[#202D4D]">Prediction Distribution</h2>
-          <p className="text-xs text-[#5A6582] mt-0.5">
+          <h2 className="text-base font-bold text-[#0F172A]">Prediction Distribution</h2>
+          <p className="text-xs text-[#475569] mt-0.5">
             AD vs CN split across your completed local analyses
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-8">
             <div className="relative w-36 h-36 flex items-center justify-center">
               <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90" aria-hidden="true">
-                <circle cx="70" cy="70" r={radius} fill="none" stroke="#E5E9F5" strokeWidth="18" />
+                <circle cx="70" cy="70" r={radius} fill="none" stroke="#E2E8F0" strokeWidth="18" />
                 {total > 0 && (
                   <>
                     <circle
@@ -105,7 +105,7 @@ export const DashboardPage = ({
                       cy="70"
                       r={radius}
                       fill="none"
-                      stroke="#7955E8"
+                      stroke="#1D4ED8"
                       strokeWidth="18"
                       strokeDasharray={`${adStroke} ${circumference}`}
                       strokeDashoffset={0}
@@ -124,21 +124,21 @@ export const DashboardPage = ({
                 )}
               </svg>
               <div className="absolute text-center">
-                <p className="text-xl font-bold text-[#202D4D]">{total}</p>
-                <p className="text-[11px] text-[#5A6582]">Analyses</p>
+                <p className="text-xl font-bold text-[#0F172A]">{total}</p>
+                <p className="text-[11px] text-[#475569]">Analyses</p>
               </div>
             </div>
 
             <div className="space-y-3 text-xs">
               <div className="flex items-center gap-3">
-                <span className="w-3 h-3 rounded-full bg-[#7955E8]" />
-                <span className="font-semibold text-[#202D4D]">AD ({adPct.toFixed(1)}%)</span>
-                <span className="text-[#5A6582]">{adCount}</span>
+                <span className="w-3 h-3 rounded-full bg-[#1D4ED8]" />
+                <span className="font-semibold text-[#0F172A]">AD ({adPct.toFixed(1)}%)</span>
+                <span className="text-[#475569]">{adCount}</span>
               </div>
               <div className="flex items-center gap-3">
                 <span className="w-3 h-3 rounded-full bg-teal-600" />
-                <span className="font-semibold text-[#202D4D]">CN ({cnPct.toFixed(1)}%)</span>
-                <span className="text-[#5A6582]">{cnCount}</span>
+                <span className="font-semibold text-[#0F172A]">CN ({cnPct.toFixed(1)}%)</span>
+                <span className="text-[#475569]">{cnCount}</span>
               </div>
             </div>
           </div>
@@ -146,10 +146,10 @@ export const DashboardPage = ({
 
         <div className="nv-card p-6 flex flex-col">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#202D4D]">Recent Analyses</h2>
+            <h2 className="text-base font-bold text-[#0F172A]">Recent Analyses</h2>
             <button
               onClick={onOpenHistory}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#7955E8] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
             >
               View All <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -157,24 +157,24 @@ export const DashboardPage = ({
 
           {history.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
-              <p className="text-sm font-semibold text-[#202D4D]">No analyses in this session yet</p>
-              <p className="mt-1 text-xs text-[#5A6582] max-w-xs">
+              <p className="text-sm font-semibold text-[#0F172A]">No analyses in this session yet</p>
+              <p className="mt-1 text-xs text-[#475569] max-w-xs">
                 Upload a 3D T1 NIfTI or 2D axial mid-slice PNG to run your first screening.
               </p>
               <button
                 onClick={onNewAnalysis}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#E5E9F5] bg-[#F5F7FF] px-3.5 py-2 text-xs font-semibold text-[#202D4D] hover:bg-[#F0EDFF]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#EFF6FF]"
               >
-                <FilePlus2 className="w-3.5 h-3.5 text-[#7955E8]" /> Start first analysis
+                <FilePlus2 className="w-3.5 h-3.5 text-[#1D4ED8]" /> Start first analysis
               </button>
             </div>
           ) : (
-            <div className="mt-4 divide-y divide-[#E5E9F5]">
+            <div className="mt-4 divide-y divide-[#E2E8F0]">
               {history.slice(0, 4).map((item) => (
                 <div key={item.job_id} className="py-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#202D4D] truncate">{item.filename}</p>
-                    <p className="text-[11px] text-[#5A6582]">
+                    <p className="text-xs font-semibold text-[#0F172A] truncate">{item.filename}</p>
+                    <p className="text-[11px] text-[#475569]">
                       {item.detected_type.toUpperCase()} · {new Date(item.created_at).toLocaleString()}
                     </p>
                   </div>
@@ -190,7 +190,7 @@ export const DashboardPage = ({
                     </span>
                     <button
                       onClick={() => onOpenReport(item.job_id)}
-                      className="p-1.5 rounded-lg text-[#5A6582] hover:text-[#7955E8] hover:bg-[#F5F7FF]"
+                      className="p-1.5 rounded-lg text-[#475569] hover:text-[#1D4ED8] hover:bg-[#F8FAFC]"
                       aria-label={`View report for ${item.filename}`}
                     >
                       <Eye className="w-4 h-4" />
@@ -221,10 +221,10 @@ const KpiCard = ({
 }) => (
   <div className={`rounded-2xl border p-5 ${tone}`}>
     <div className="flex items-center justify-between">
-      <span className="text-xs font-semibold text-[#5A6582]">{label}</span>
+      <span className="text-xs font-semibold text-[#475569]">{label}</span>
       {icon}
     </div>
-    <p className="mt-2 text-2xl font-bold tracking-tight text-[#202D4D]">{value}</p>
-    <p className="mt-1 text-[11px] text-[#5A6582]">{sub}</p>
+    <p className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A]">{value}</p>
+    <p className="mt-1 text-[11px] text-[#475569]">{sub}</p>
   </div>
 );

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Bell, Menu, Monitor, X } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Monitor, X } from 'lucide-react';
 import { MotionConfig } from 'framer-motion';
-import { Sidebar } from './components/Sidebar';
-import type { NavPage } from './components/Sidebar';
+import Navbar from './components/Navbar';
+import type { NavPage } from './components/Navbar';
 import { HomePage } from './components/HomePage';
 import { DashboardPage } from './components/DashboardPage';
 import { UploadPage } from './components/UploadPage';
@@ -14,6 +14,7 @@ import { ReportPage } from './components/ReportPage';
 import { SettingsPage } from './components/SettingsPage';
 import { ModelCardPage } from './components/ModelCardPage';
 import { AboutPage } from './components/AboutPage';
+import { BrainLogoIcon } from './components/BrainIllustrations';
 import { jobsApi, metaApi } from './api';
 import type { Health, InspectResponse, JobStatus, XaiMethod, XaiQuality } from './api';
 import {
@@ -25,6 +26,17 @@ import {
 import type { HistoryRecord } from './historyStore';
 
 type ScanView = 'select' | 'processing' | 'choice' | 'results';
+
+const PAGE_TITLES: Record<NavPage, string> = {
+  home: 'Home',
+  dashboard: 'Dashboard',
+  scan: 'MRI Screening',
+  history: 'Analysis History',
+  reports: 'Analysis Report',
+  model: 'Model Card',
+  settings: 'Settings & Runtime',
+  about: 'About & Methods',
+};
 
 function parseLocation(pathname: string): {
   page: NavPage;
@@ -63,7 +75,6 @@ function buildPath(page: NavPage, jobId: string | null, reportId: string | null)
 export function App() {
   const initial = parseLocation(window.location.pathname);
   const [currentPage, setCurrentPage] = useState<NavPage>(initial.page);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [scanView, setScanView] = useState<ScanView>(initial.jobId ? 'processing' : 'select');
   const [jobId, setJobId] = useState<string | null>(initial.jobId);
   const [reportId, setReportId] = useState<string | null>(initial.reportId);
@@ -177,9 +188,11 @@ export function App() {
     if (page === 'reports' && !reportId && history[0]) {
       setReportId(history[0].job_id);
       syncUrl(page, null, history[0].job_id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     syncUrl(page, page === 'scan' ? jobId : null, page === 'reports' ? reportId : null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const startJob = async (draft: InspectResponse, alreadyPreprocessed: boolean | null) => {
@@ -190,6 +203,7 @@ export function App() {
     setScanView('processing');
     setCurrentPage('scan');
     syncUrl('scan', created.job_id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const continueToPredict = async () => {
@@ -220,6 +234,7 @@ export function App() {
     setReportId(id);
     setCurrentPage('reports');
     syncUrl('reports', null, id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openJob = (id: string) => {
@@ -228,19 +243,18 @@ export function App() {
     setScanView('processing');
     setCurrentPage('scan');
     syncUrl('scan', id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (currentPage === 'home') {
     return (
       <MotionConfig reducedMotion="user">
-        <div
-          role="note"
-          className="md:hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-[11px] text-amber-900 flex items-center gap-2"
-        >
-          <Monitor className="w-4 h-4 flex-shrink-0 text-amber-700" />
-          <span>Best viewed on a larger screen (tablet or desktop, ≥ 768 px) for MRI inspection.</span>
-        </div>
-        <HomePage onStart={() => handleNavigate('scan')} onNavigate={handleNavigate} />
+        <HomePage
+          onStart={() => handleNavigate('scan')}
+          onStartUpload={startJob}
+          onNavigate={handleNavigate}
+          health={health}
+        />
       </MotionConfig>
     );
   }
@@ -250,84 +264,59 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F5F7FF] text-[#202D4D] flex flex-col md:flex-row font-sans antialiased">
-        <Sidebar
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans antialiased">
+        <Navbar
           currentPage={currentPage}
           onNavigate={handleNavigate}
-          isOpenMobile={mobileOpen}
-          onToggleMobile={() => setMobileOpen((prev) => !prev)}
+          health={health}
           hasResult={Boolean(job?.prediction_ready)}
         />
 
-        <div className="flex-1 flex flex-col min-w-0">
-          <header className="md:hidden flex items-center justify-between px-5 py-4 bg-white border-b border-[#E5E9F5] sticky top-0 z-20">
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="p-2 -ml-2 rounded-lg text-[#5A6582] hover:text-[#202D4D] hover:bg-[#F5F7FF]"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <span className="font-bold text-sm text-[#202D4D]">NeuroVision AI</span>
-            <div className="w-5" />
-          </header>
-
+        <div className="pt-16 flex-1 flex flex-col">
+          {/* Mobile MRI inspection notice */}
           <div
             role="note"
             className="md:hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-[11px] text-amber-900 flex items-center gap-2"
           >
             <Monitor className="w-4 h-4 flex-shrink-0 text-amber-700" />
-            <span>Best viewed on a larger screen (tablet or desktop, ≥ 768 px) for MRI inspection.</span>
+            <span>Best viewed on tablet or desktop (≥ 768 px) for MRI inspection.</span>
           </div>
 
-          <div className="hidden md:flex items-center justify-between px-8 py-3.5 border-b border-[#E5E9F5] bg-white/80 backdrop-blur">
-            <p className="text-xs text-[#5A6582]">
-              Research prototype · single axial mid-slice · local inference · auto-deleted after 1 hour
-            </p>
-            <div className="flex items-center gap-3 text-xs">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E9F5] bg-[#F5F7FF] px-3 py-1">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    health?.status === 'ok' ? 'bg-teal-500' : 'bg-amber-400'
-                  }`}
-                />
-                <span className="font-medium text-[#202D4D]">
-                  {health?.status === 'ok'
-                    ? `Model ready · TF ${health.tf_version ?? ''}`
-                    : health
-                      ? 'API degraded'
-                      : 'Connecting to local API…'}
-                </span>
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            {/* Breadcrumb bar matching GreenLens */}
+            <nav
+              aria-label="Breadcrumb"
+              className="no-print text-xs sm:text-sm text-slate-500 mb-5 flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('home')}
+                  className="hover:text-blue-700 font-medium transition-colors"
+                >
+                  Home
+                </button>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-slate-800 font-semibold">{PAGE_TITLES[currentPage]}</span>
               </div>
-              <button
-                onClick={() => handleNavigate('settings')}
-                className="p-1.5 rounded-full border border-[#E5E9F5] bg-white text-[#5A6582] hover:text-[#7955E8]"
-                aria-label="Runtime status and settings"
-              >
-                <Bell className="w-4 h-4" />
-              </button>
-              <div
-                className="w-8 h-8 rounded-full nv-gradient-bg text-white text-xs font-bold flex items-center justify-center"
-                title="NeuroVision AI Local Session"
-              >
-                NV
-              </div>
-            </div>
-          </div>
+              <span className="hidden sm:inline text-xs text-slate-400">
+                Local inference · Auto-deleted after 1 hour
+              </span>
+            </nav>
 
-          <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
             {error && (
               <div
                 role="alert"
-                className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-center justify-between gap-3"
+                className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 flex-shrink-0 text-amber-700" />
                   <span>{error}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setError(null)}
-                  className="text-amber-700 hover:text-amber-950"
+                  className="text-amber-700 hover:text-amber-950 p-1 rounded"
                   aria-label="Dismiss error"
                 >
                   <X className="w-4 h-4" />
@@ -361,7 +350,7 @@ export function App() {
                   />
                 )}
                 {scanView === 'processing' && !job && (
-                  <div className="nv-card p-8 text-sm text-[#5A6582]">
+                  <div className="card p-8 text-sm text-slate-600">
                     Starting the job and loading the model…
                   </div>
                 )}
@@ -419,12 +408,20 @@ export function App() {
 
             {currentPage === 'model' && <ModelCardPage />}
             {currentPage === 'about' && <AboutPage />}
-
-            <footer className="mt-10 border-t border-[#E5E9F5] pt-4 text-[11px] text-[#5A6582] flex flex-wrap items-center justify-between gap-2">
-              <span>NeuroVision AI v2.0 · research and decision-support only · not a diagnostic device</span>
-              <span>Processed locally on this computer; auto-deleted after 1 hour.</span>
-            </footer>
           </main>
+
+          <footer className="no-print mt-auto py-6 bg-white border-t border-slate-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 nv-gradient-bg rounded-md flex items-center justify-center">
+                  <BrainLogoIcon className="w-3.5 h-3.5 text-white" />
+                </div>
+                <span className="font-semibold text-slate-800">NeuroVision AI v2.0</span>
+                <span>· Research &amp; decision-support only · Not a diagnostic device</span>
+              </div>
+              <span>Processed locally on this computer; auto-deleted after 1 hour.</span>
+            </div>
+          </footer>
         </div>
       </div>
     </MotionConfig>
