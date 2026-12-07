@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, Menu, Settings, X } from 'lucide-react';
 import { BrainLogoIcon } from './BrainIllustrations';
+import { triggerHaptic } from '../utils/haptics';
 import type { Health } from '../api';
 
 export type NavPage =
@@ -40,6 +41,7 @@ export default function Navbar({ currentPage, onNavigate, health, hasResult }: N
   }, []);
 
   const handleLink = (id: NavPage) => {
+    triggerHaptic('tap');
     setMobileOpen(false);
     onNavigate(id);
   };
@@ -82,10 +84,10 @@ export default function Navbar({ currentPage, onNavigate, health, hasResult }: N
                   key={link.id}
                   type="button"
                   onClick={() => handleLink(link.id)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-[0.97] ${
                     active
-                      ? 'text-blue-700 bg-blue-50 font-semibold'
-                      : 'text-slate-600 hover:text-blue-700 hover:bg-slate-50'
+                      ? 'text-blue-700 bg-gradient-to-r from-blue-50 to-teal-50 border border-blue-100 font-semibold'
+                      : 'text-slate-600 hover:text-blue-700 hover:bg-blue-50/50'
                   }`}
                 >
                   {link.label}

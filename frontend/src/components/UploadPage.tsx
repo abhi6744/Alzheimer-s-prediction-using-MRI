@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { jobsApi } from '../api';
 import type { InspectResponse } from '../api';
+import { triggerHaptic } from '../utils/haptics';
 
 const MAX_BYTES = 300 * 1024 * 1024;
 
@@ -55,20 +56,25 @@ export const UploadPage = ({ onStart }: UploadPageProps) => {
     setError(null);
     setDraft(null);
     if (!isSupported(candidate.name)) {
+      triggerHaptic('warning');
       setError('Choose a .nii, .nii.gz, or .png file.');
       return;
     }
     if (candidate.size > MAX_BYTES) {
+      triggerHaptic('warning');
       setError('That file is larger than the 300 MB limit.');
       return;
     }
+    triggerHaptic('select');
     setFile(candidate);
     setInspecting(true);
     try {
       const inspected = await jobsApi.inspect(candidate);
       setDraft(inspected);
       setPreprocessed(inspected.detected_type === 'nifti' ? inspected.is_probably_preprocessed : false);
+      triggerHaptic('success');
     } catch (err) {
+      triggerHaptic('warning');
       setError(err instanceof Error ? err.message : 'Could not inspect this file.');
       setFile(null);
     } finally {
@@ -78,6 +84,7 @@ export const UploadPage = ({ onStart }: UploadPageProps) => {
 
   const start = async () => {
     if (!draft) return;
+    triggerHaptic('select');
     setSubmitting(true);
     setError(null);
     try {

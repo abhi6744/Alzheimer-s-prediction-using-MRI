@@ -3,6 +3,8 @@ import {
   Activity,
   ArrowRight,
   BrainCircuit,
+  Check,
+  Copy,
   Download,
   FileCheck2,
   FileImage,
@@ -16,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { JobStatus, XaiMethod, XaiQuality } from '../api';
 import { jobsApi } from '../api';
+import { triggerHaptic } from '../utils/haptics';
 import MedicalDisclaimer from './MedicalDisclaimer';
 import { XaiPanel } from './XaiPanel';
 
@@ -41,6 +44,7 @@ export const ResultsPage = ({
   onStartXai,
 }: ResultsPageProps) => {
   const [lightbox, setLightbox] = useState<{ title: string; src: string; alt: string } | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
   const prediction = job.prediction;
   if (!prediction) return null;
 
@@ -48,7 +52,19 @@ export const ResultsPage = ({
   const labelText = isAd ? "Alzheimer's Disease (AD)" : 'Cognitively Normal (CN)';
 
   const scrollToXai = () => {
+    triggerHaptic('tap');
     document.getElementById('xai-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const copyJobId = async () => {
+    triggerHaptic('select');
+    try {
+      await navigator.clipboard?.writeText(job.job_id);
+      setCopiedId(true);
+      window.setTimeout(() => setCopiedId(false), 1800);
+    } catch {
+      // Ignore clipboard errors in restricted contexts
+    }
   };
 
   return (
@@ -56,8 +72,17 @@ export const ResultsPage = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Screening Result</h1>
-          <p className="mt-1 text-sm text-slate-600 truncate">
-            {job.filename} · {job.detected_type.toUpperCase()} · job {job.job_id.slice(0, 8)}
+          <p className="mt-1 text-sm text-slate-600 flex flex-wrap items-center gap-1.5">
+            <span className="truncate">{job.filename} · {job.detected_type.toUpperCase()}</span>
+            <button
+              type="button"
+              onClick={() => void copyJobId()}
+              className="inline-flex items-center gap-1 rounded-md bg-slate-100 hover:bg-blue-50 border border-slate-200 px-2 py-0.5 text-[11px] font-mono text-slate-700 active:scale-95 transition"
+              title="Copy full job ID"
+            >
+              {copiedId ? <Check className="w-3 h-3 text-teal-600" /> : <Copy className="w-3 h-3 text-slate-400" />}
+              {copiedId ? 'Copied!' : `job ${job.job_id.slice(0, 8)}`}
+            </button>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

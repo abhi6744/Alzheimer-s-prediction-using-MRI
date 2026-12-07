@@ -1,4 +1,4 @@
-import { AlertTriangle } from 'lucide-react';
+import { Info } from 'lucide-react';
 
 interface MedicalDisclaimerProps {
   compact?: boolean;
@@ -9,21 +9,17 @@ export function MedicalDisclaimer({ compact = false, context }: MedicalDisclaime
   return (
     <div
       role="note"
-      className={`rounded-2xl border border-amber-200 bg-amber-50/90 text-amber-950 flex gap-3 ${
-        compact ? 'px-4 py-3 text-xs' : 'px-5 py-4 text-xs leading-5'
+      className={`rounded-xl border border-amber-200/80 bg-amber-50/70 text-amber-900 flex items-center gap-2 ${
+        compact ? 'px-3 py-1.5 text-[11px]' : 'px-3.5 py-2 text-[11px]'
       }`}
     >
-      <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
-      <div>
-        <p className="font-semibold">
-          Research use only{context ? ` · ${context}` : ''}
-        </p>
-        <p className="mt-0.5 text-amber-900">
-          Research and decision-support prototype only. This is not a diagnostic device, not a
-          medical opinion, and must not be used to make clinical decisions. Results are model
-          scores on a single 2D slice, not a radiologist&apos;s reading.
-        </p>
-      </div>
+      <Info className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+      <p className="leading-snug">
+        <span className="font-semibold">
+          Research prototype only{context ? ` (${context})` : ''}:
+        </span>{' '}
+        Not a diagnostic device. Scores reflect a single 2D slice model, not a radiologist&apos;s reading.
+      </p>
     </div>
   );
 }
